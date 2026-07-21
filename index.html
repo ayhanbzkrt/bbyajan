@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f3f0e8" />
+  <meta name="description" content="BBY öğrencileri ve kütüphaneciler için sürükle-bırak araştırma ajanı laboratuvarı." />
+  <title>AI'Han BBY Ajan Laboratuvarı</title>
+  <style>
+    :root{
+      --paper:#f6f2e9;
+      --paper-2:#fffdf8;
+      --ink:#17221e;
+      --muted:#64706a;
+      --line:#d8d2c5;
+      --line-strong:#bdb5a5;
+      --accent:#1b6f61;
+      --accent-2:#d99c36;
+      --accent-soft:#dcece7;
+      --blue-soft:#dbe8f4;
+      --rose-soft:#f1dedb;
+      --violet-soft:#e7e1f2;
+      --shadow:0 20px 60px rgba(50,43,32,.12);
+      --shadow-sm:0 8px 24px rgba(50,43,32,.09);
+      --radius:22px;
+      --radius-sm:14px;
+      --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      --serif:Iowan Old Style,Palatino Linotype,Book Antiqua,Palatino,Georgia,serif;
+      --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%,rgba(27,111,97,.10),transparent 32%),
+        radial-gradient(circle at 93% 8%,rgba(217,156,54,.12),transparent 28%),
+        linear-gradient(180deg,#fbf8f1 0%,var(--paper) 100%);
+      font-family:var(--sans);
+      overflow-x:hidden;
+    }
+    button,input,select,textarea{font:inherit}
+    button{color:inherit}
+    a{color:var(--accent)}
+    .app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+    .topbar{
+      position:sticky;top:0;z-index:40;
+      display:flex;align-items:center;justify-content:space-between;gap:18px;
+      padding:14px 22px;
+      background:rgba(255,253,248,.88);
+      border-bottom:1px solid rgba(189,181,165,.72);
+      backdrop-filter:blur(18px);
+    }
+    .brand{display:flex;align-items:center;gap:13px;min-width:230px}
+    .brand-mark{
+      width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+      color:#fff;font-size:23px;background:linear-gradient(145deg,var(--accent),#124b43);
+      box-shadow:0 10px 24px rgba(27,111,97,.22),inset 0 1px rgba(255,255,255,.35);
+    }
+    .brand h1{margin:0;font:700 20px/1.08 var(--serif);letter-spacing:-.02em}
+    .brand p{margin:3px 0 0;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .btn{
+      border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:10px 13px;
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:750;font-size:13px;
+      box-shadow:0 3px 10px rgba(50,43,32,.05);transition:.18s ease;
+    }
+    .btn:hover{transform:translateY(-1px);border-color:var(--line-strong);box-shadow:var(--shadow-sm)}
+    .btn:focus-visible,.icon-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(27,111,97,.24);outline-offset:2px}
+    .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .btn.warm{background:var(--accent-2);color:#2e210d;border-color:#c98d2b}
+    .btn.danger{background:#fff6f4;border-color:#e5b7af;color:#9b382b}
+    .btn.small{padding:7px 10px;font-size:12px;border-radius:10px}
+    .icon-btn{width:36px;height:36px;border:1px solid var(--line);background:var(--paper-2);border-radius:11px;cursor:pointer;display:grid;place-items:center}
+    .workspace{
+      display:grid;
+      grid-template-columns:minmax(260px,320px) minmax(430px,1fr) minmax(285px,360px);
+      gap:16px;padding:16px;min-height:0;
+    }
+    .pane{
+      min-height:calc(100vh - 124px);
+      background:rgba(255,253,248,.88);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+      overflow:hidden;display:flex;flex-direction:column;
+    }
+    .pane-head{padding:17px 18px 13px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fffdf9,#faf7f0)}
+    .pane-head h2{font:700 18px/1.1 var(--serif);margin:0;letter-spacing:-.01em}
+    .pane-head p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+    .pane-body{padding:14px;overflow:auto;min-height:0;flex:1}
+    .searchbox{position:relative;margin-bottom:12px}
+    .searchbox input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px 11px 37px;color:var(--ink)}
+    .searchbox span{position:absolute;left:12px;top:10px;color:var(--muted)}
+    .category-strip{display:flex;gap:7px;overflow:auto;padding:1px 0 10px;scrollbar-width:thin}
+    .chip{white-space:nowrap;border:1px solid var(--line);border-radius:999px;background:#fff;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}
+    .chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .module-list{display:grid;gap:9px}
+    .module-card{
+      border:1px solid var(--line);background:linear-gradient(145deg,#fff,#fbf8f2);border-radius:15px;padding:12px;
+      display:grid;grid-template-columns:39px 1fr auto;gap:10px;align-items:center;cursor:grab;transition:.18s ease;
+      user-select:none;
+    }
+    .module-card:hover{border-color:#9dbbb4;transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+    .module-card:active{cursor:grabbing}
+    .module-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--accent-soft)}
+    .module-card h3{margin:0;font-size:13px;line-height:1.25}
+    .module-card p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.35}
+    .module-card .add{font-size:20px;color:var(--accent);font-weight:300}
+    .category-label{display:inline-block;margin-top:6px;color:var(--accent);font-weight:800;font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+    .bench{position:relative;overflow:hidden}
+    .bench::before{
+      content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;
+      background-image:linear-gradient(rgba(27,111,97,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(27,111,97,.055) 1px,transparent 1px);
+      background-size:24px 24px;
+    }
+    .bench-top{position:relative;z-index:2;padding:18px;border-bottom:1px solid var(--line);background:rgba(255,253,248,.93)}
+    .bench-title{display:flex;align-items:start;justify-content:space-between;gap:14px}
+    .bench-title h2{margin:0;font:700 24px/1 var(--serif);letter-spacing:-.025em}
+    .bench-title p{margin:7px 0 0;color:var(--muted);font-size:12px}
+    .score{min-width:82px;text-align:center;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px}
+    .score strong{display:block;font:700 24px/1 var(--serif);color:var(--accent)}
+    .score span{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:900}
+    .agent-meta{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:14px}
+    .field label{display:block;font-size:10px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+    .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 11px;color:var(--ink)}
+    .field textarea{min-height:84px;resize:vertical}
+    .pipeline-wrap{position:relative;z-index:2;flex:1;min-height:0;overflow:auto;padding:18px 18px 190px}
+    .pipeline{
+      min-height:310px;border:1.5px dashed #aebeb8;border-radius:20px;padding:15px;background:rgba(255,255,255,.52);
+      display:grid;gap:10px;align-content:start;transition:.2s ease;
+    }
+    .pipeline.drag-over{background:rgba(220,236,231,.78);border-color:var(--accent);box-shadow:inset 0 0 0 3px rgba(27,111,97,.08)}
+    .empty-state{min-height:270px;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+    .empty-state .big{font-size:45px;display:block;margin-bottom:8px}
+    .empty-state strong{display:block;color:var(--ink);font:700 18px/1.2 var(--serif);margin-bottom:6px}
+    .flow-node{
+      position:relative;display:grid;grid-template-columns:34px 43px minmax(0,1fr) auto;align-items:center;gap:10px;
+      border:1px solid var(--line);background:#fffdf9;border-radius:16px;padding:11px;box-shadow:0 5px 16px rgba(50,43,32,.06);cursor:grab;
+    }
+    .flow-node.dragging{opacity:.45}
+    .flow-node.disabled{opacity:.55;filter:grayscale(.4)}
+    .handle{color:#a59e90;font-size:18px;text-align:center;letter-spacing:-4px}
+    .node-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--accent-soft)}
+    .node-copy{min-width:0}
+    .node-copy h3{margin:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .node-copy p{margin:4px 0 0;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .node-actions{display:flex;gap:5px}
+    .node-actions button{width:31px;height:31px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer}
+    .connector{width:2px;height:11px;background:linear-gradient(var(--accent),var(--accent-2));margin:-10px 0 -10px 54px;position:relative;z-index:2}
+    .composer{
+      position:absolute;z-index:8;left:17px;right:17px;bottom:17px;border:1px solid var(--line-strong);border-radius:20px;
+      background:rgba(255,253,248,.96);box-shadow:0 20px 46px rgba(50,43,32,.18);padding:12px;backdrop-filter:blur(15px);
+    }
+    .composer textarea{width:100%;min-height:78px;max-height:170px;border:0;outline:0;background:transparent;resize:vertical;padding:6px 8px;color:var(--ink);line-height:1.45}
+    .composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+    .run-state{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}
+    .pulse{width:8px;height:8px;border-radius:50%;background:#9aa59f}
+    .pulse.running{background:var(--accent-2);animation:pulse 1s infinite}
+    @keyframes pulse{50%{transform:scale(1.7);opacity:.35}}
+    .side-tabs{display:flex;border-bottom:1px solid var(--line);background:#faf7f0}
+    .side-tabs button{flex:1;border:0;background:transparent;padding:13px 8px;font-weight:850;font-size:11px;cursor:pointer;color:var(--muted)}
+    .side-tabs button.active{color:var(--ink);background:#fffdf8;box-shadow:inset 0 -3px var(--accent)}
+    .tab-panel{display:none;height:100%;overflow:auto;padding:13px}
+    .tab-panel.active{display:block}
+    .lab-list{display:grid;gap:10px}
+    .lab-item{border:1px solid var(--line);border-radius:15px;background:#fff;padding:12px;transition:.18s}
+    .lab-item:hover{border-color:#9dbbb4;box-shadow:var(--shadow-sm)}
+    .lab-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+    .lab-area{font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:900;color:var(--accent)}
+    .level{font-size:9px;border-radius:999px;padding:4px 7px;background:var(--blue-soft);font-weight:850}
+    .lab-item h3{margin:0;font:700 15px/1.2 var(--serif)}
+    .lab-item p{margin:6px 0;color:var(--muted);font-size:11px;line-height:1.4}
+    .lab-actions{display:flex;gap:7px;margin-top:9px}
+    .log-list{display:grid;gap:8px}
+    .log-item{border-left:3px solid var(--line-strong);padding:9px 10px;background:#fff;border-radius:0 10px 10px 0;font-size:11px;line-height:1.42}
+    .log-item.success{border-color:#4e967d}
+    .log-item.error{border-color:#d15f4f;background:#fff6f3}
+    .log-item.running{border-color:#d99c36}
+    .log-meta{display:flex;justify-content:space-between;gap:9px;color:var(--muted);font-size:9px;margin-top:4px}
+    .result-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+    .record-list{display:grid;gap:9px}
+    .record{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px}
+    .record h4{margin:0;font-size:12.5px;line-height:1.35}
+    .record h4 a{text-decoration:none;color:var(--ink)}
+    .record h4 a:hover{text-decoration:underline}
+    .record-meta{margin-top:6px;color:var(--muted);font-size:10px;line-height:1.4}
+    .record-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+    .tag{font-size:9px;border-radius:999px;padding:4px 7px;background:var(--accent-soft);font-weight:800}
+    .tag.warn{background:#f6e4be}.tag.bad{background:#f2d2cc}.tag.blue{background:var(--blue-soft)}
+    .report{white-space:pre-wrap;font:11px/1.55 var(--mono);background:#17221e;color:#edf5f1;border-radius:15px;padding:14px;max-height:62vh;overflow:auto}
+    .status-strip{border-top:1px solid var(--line);background:rgba(255,253,248,.92);padding:9px 18px;display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:10px;color:var(--muted)}
+    .status-strip strong{color:var(--ink)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(23,34,30,.38);backdrop-filter:blur(7px);z-index:100;display:none;place-items:center;padding:18px}
+    .modal-backdrop.open{display:grid}
+    .modal{width:min(720px,100%);max-height:88vh;overflow:auto;background:var(--paper-2);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 100px rgba(23,34,30,.34)}
+    .modal-head{position:sticky;top:0;background:rgba(255,253,248,.96);backdrop-filter:blur(15px);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;border-bottom:1px solid var(--line);z-index:2}
+    .modal-head h2{margin:0;font:700 21px/1 var(--serif)}
+    .modal-body{padding:18px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .full{grid-column:1/-1}
+    .notice{border:1px solid #d9c596;background:#fff5db;border-radius:13px;padding:11px;font-size:11px;line-height:1.45;color:#604817}
+    .saved-list{display:grid;gap:9px;margin-top:13px}
+    .saved-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}
+    .saved-item strong{font-size:12px}.saved-item small{display:block;color:var(--muted);margin-top:3px}
+    .toast-stack{position:fixed;right:18px;bottom:18px;z-index:200;display:grid;gap:8px;width:min(360px,calc(100vw - 36px))}
+    .toast{background:#17221e;color:#fff;border-radius:13px;padding:12px 14px;box-shadow:var(--shadow);font-size:12px;animation:toastIn .25s ease}
+    .toast.error{background:#8f352a}.toast.success{background:#236e5c}
+    @keyframes toastIn{from{transform:translateY(10px);opacity:0}}
+    .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .mobile-switch{display:none}
+    @media(max-width:1180px){
+      .workspace{grid-template-columns:280px 1fr}.right-pane{display:none}.mobile-switch{display:inline-flex}
+    }
+    @media(max-width:830px){
+      .topbar{padding:11px 12px}.brand p{display:none}.top-actions .label{display:none}
+      .workspace{display:block;padding:10px}.pane{min-height:calc(100vh - 112px)}
+      .left-pane,.right-pane{display:none}.left-pane.mobile-open,.right-pane.mobile-open{display:flex;position:fixed;z-index:80;inset:72px 10px 45px;min-height:0;box-shadow:0 30px 100px rgba(23,34,30,.32)}
+      .bench-title h2{font-size:20px}.agent-meta{grid-template-columns:1fr}.pipeline-wrap{padding-bottom:215px}.composer-foot{align-items:flex-end}.run-state{max-width:52%}
+      .status-strip{padding:8px 12px}.status-strip .hide-mobile{display:none}
+    }
+    @media(max-width:520px){
+      .brand{min-width:auto}.brand-mark{width:40px;height:40px}.brand h1{font-size:16px}.top-actions{gap:5px}.btn{padding:9px 10px}
+      .bench-top{padding:14px}.score{min-width:67px}.score strong{font-size:20px}.pipeline-wrap{padding:12px 12px 220px}.composer{left:10px;right:10px;bottom:10px}
+      .flow-node{grid-template-columns:25px 38px minmax(0,1fr) auto;padding:9px}.node-icon{width:38px;height:38px}.node-actions button{width:29px;height:29px}.connector{margin-left:47px}
+      .form-grid{grid-template-columns:1fr}.full{grid-column:auto}
+    }
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+    /* =========================================================
+       LABORATUVAR SÜRÜMÜ — KART/DASHBOARD YOK
+       Kesintisiz çalışma masası, deney sahnesi ve süreç izi
+       ========================================================= */
+    body{background:#f3efe6}
+    .topbar{position:relative;padding:12px 20px;background:#fbf8f1;border-bottom:2px solid var(--ink);backdrop-filter:none}
+    .brand-mark{border-radius:4px;box-shadow:none;background:var(--ink)}
+    .btn,.icon-btn{border-radius:5px;box-shadow:none;background:transparent}
+    .btn:hover{transform:none;box-shadow:none;background:#ebe5d8}
+    .btn.primary{background:var(--ink);border-color:var(--ink)}
+    .btn.warm{background:var(--accent-2);border-color:var(--ink)}
+    .workspace{
+      display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(560px,1fr) 360px;
+      gap:0;padding:0;min-height:calc(100vh - 112px);border-bottom:1px solid var(--ink)
+    }
+    .pane{min-height:0;border:0;border-radius:0;box-shadow:none;background:#fbf8f1}
+    .left-pane{grid-column:1;grid-row:1/3;border-right:1px solid var(--ink)}
+    .bench{grid-column:2;grid-row:1;border-bottom:1px solid var(--ink);background:#fffdf8}
+    .right-pane{grid-column:2;grid-row:2;background:#f7f3ea}
+    .pane-head,.bench-top{border-bottom:1px solid var(--ink);background:transparent}
+    .pane-head{padding:16px 14px 12px}
+    .pane-body{padding:0}
+    .searchbox{margin:0;padding:12px 12px 8px;border-bottom:1px solid var(--line)}
+    .searchbox input{border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:transparent;padding-left:28px}
+    .category-strip{padding:8px 12px;border-bottom:1px solid var(--line);background:#f1ece1}
+    .chip{border:0;border-radius:0;background:transparent;padding:6px 8px}
+    .chip.active{background:transparent;color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+    .module-list{display:block}
+    .module-card{
+      border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;
+      padding:10px 12px;grid-template-columns:30px 1fr 20px
+    }
+    .module-card:hover{transform:none;box-shadow:none;background:#edf2ec;border-color:var(--line)}
+    .module-icon{width:28px;height:28px;border-radius:3px;font-size:15px}
+    .category-label{display:none}
+    .bench::before{opacity:.28;background-size:28px 28px}
+    .bench-top{padding:15px 18px 12px}
+    .bench-title h2{font-size:22px}
+    .score{border:0;border-left:1px solid var(--ink);border-radius:0;background:transparent;padding-left:16px}
+    .agent-meta{grid-template-columns:1.4fr 1fr 1fr}
+    .field input,.field select,.field textarea{border:0;border-bottom:1px solid var(--line-strong);border-radius:0;background:transparent;padding:8px 2px}
+    .pipeline-wrap{padding:0 18px 176px}
+    .pipeline{min-height:280px;border:0;border-radius:0;background:transparent;padding:0;display:block}
+    .pipeline.drag-over{background:#edf2ec;box-shadow:inset 4px 0 var(--accent)}
+    .flow-node{
+      display:grid;grid-template-columns:28px 30px minmax(0,1fr) auto;gap:10px;
+      border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;padding:10px 2px;cursor:grab
+    }
+    .flow-node::before{content:"";position:absolute;left:41px;top:0;bottom:0;width:1px;background:var(--line);z-index:-1}
+    .flow-node.active-step{background:#edf2ec;box-shadow:inset 4px 0 var(--accent)}
+    .flow-node.done-step .node-icon{background:var(--accent);color:white}
+    .flow-node.error-step{background:#fff0ed;box-shadow:inset 4px 0 #b24c3d}
+    .node-icon{width:28px;height:28px;border-radius:50%;font-size:14px;border:1px solid var(--line-strong)}
+    .node-actions button{border:0;border-left:1px solid var(--line);border-radius:0;background:transparent}
+    .connector{display:none}
+    .composer{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none;background:#fffdf8;padding:10px 18px;backdrop-filter:none}
+    .composer textarea{min-height:58px}
+    .composer-foot{align-items:center}
+    .run-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .run-tools select{border:1px solid var(--line-strong);background:#fffdf8;border-radius:4px;padding:8px;font-size:11px;font-weight:750}
+    .side-tabs{border-bottom:1px solid var(--ink);background:transparent;justify-content:flex-start;overflow:auto}
+    .side-tabs button{flex:0 0 auto;padding:11px 16px;border-right:1px solid var(--line);letter-spacing:.04em}
+    .side-tabs button.active{background:var(--ink);color:#fff;box-shadow:none}
+    .tab-panel{padding:0}
+    .lab-list,.log-list,.record-list{display:block}
+    .lab-item,.record{
+      border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:11px 16px;box-shadow:none
+    }
+    .lab-item:hover{box-shadow:none;background:#fffdf8;border-color:var(--line)}
+    .lab-item{display:grid;grid-template-columns:170px 1fr auto;gap:14px;align-items:center}
+    .lab-kicker{display:block;margin:0}.lab-item h3{font-size:14px}.lab-item p{margin:3px 0}.lab-actions{margin:0;white-space:nowrap}
+    .log-item{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:9px 16px}
+    .record-list .empty-state,.log-list .empty-state,.lab-list .empty-state{min-height:230px}
+    .record{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px}
+    .record-meta,.record-tags{grid-column:1}.record-tags{margin-top:2px}
+    .record::after{content:attr(data-index);grid-column:2;grid-row:1/3;color:var(--line-strong);font:700 22px/1 var(--serif)}
+    .report{border-radius:0;max-height:315px;margin:0;background:#17221e}
+    .result-toolbar{margin:0;padding:8px 14px;border-bottom:1px solid var(--line)}
+    .status-strip{border-top:0;background:#fbf8f1}
+
+    /* Deney sahnesi */
+    .experiment-shell{height:100%;display:grid;grid-template-columns:minmax(270px,34%) minmax(0,1fr)}
+    .trace-rail{border-right:1px solid var(--ink);overflow:auto;background:#f1ece1}
+    .trace-head{position:sticky;top:0;z-index:2;padding:9px 14px;border-bottom:1px solid var(--ink);background:#f1ece1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .trace-head strong{font:700 15px/1 var(--serif)}
+    .trace-progress{height:3px;background:#d9d2c4}.trace-progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+    .trace-step{display:grid;grid-template-columns:34px 1fr auto;gap:9px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;background:transparent}
+    .trace-step:hover,.trace-step.selected{background:#fffdf8}
+    .trace-num{width:25px;height:25px;display:grid;place-items:center;border:1px solid var(--line-strong);border-radius:50%;font-size:10px;font-weight:900}
+    .trace-step.success .trace-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+    .trace-step.running .trace-num{background:var(--accent-2);border-color:var(--ink)}
+    .trace-step.error .trace-num{background:#b24c3d;color:#fff;border-color:#b24c3d}
+    .trace-step strong{display:block;font-size:11px}.trace-step small{display:block;color:var(--muted);font-size:9px;margin-top:3px}
+    .trace-time{font:9px var(--mono);color:var(--muted)}
+    .stage-view{overflow:auto;background:#fffdf8}
+    .stage-empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+    .stage-empty b{display:block;color:var(--ink);font:700 22px/1.2 var(--serif);margin-bottom:7px}
+    .stage-title{padding:13px 16px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;gap:12px;align-items:start}
+    .stage-title h3{margin:0;font:700 18px/1.1 var(--serif)}
+    .stage-title p{margin:5px 0 0;color:var(--muted);font-size:10px}
+    .stage-status{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line-strong);padding:5px 7px}
+    .stage-grid{display:grid;grid-template-columns:1fr 1fr}
+    .stage-section{padding:12px 15px;border-bottom:1px solid var(--line);min-height:96px}
+    .stage-section:nth-child(odd){border-right:1px solid var(--line)}
+    .stage-section.full{grid-column:1/-1;border-right:0}
+    .stage-section h4{margin:0 0 7px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+    .stage-section p,.stage-section li{font-size:10.5px;line-height:1.45}
+    .stage-code{margin:0;white-space:pre-wrap;word-break:break-word;font:10px/1.5 var(--mono);background:#f2eee5;padding:9px;border-left:3px solid var(--accent);max-height:150px;overflow:auto}
+    .data-strip{display:flex;gap:13px;flex-wrap:wrap;padding:8px 15px;border-bottom:1px solid var(--line);background:#f1ece1;font-size:9px}
+    .data-strip b{font-size:12px;color:var(--ink)}
+    .mode-note{padding:7px 15px;border-bottom:1px solid var(--line);font-size:9px;background:#fff4d8;color:#644b16}
+    .training-tag{background:#5a477a!important;color:#fff!important}
+    .flat-table{width:100%;border-collapse:collapse;font-size:10px}.flat-table th,.flat-table td{padding:7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.flat-table th{font-size:8px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+    @media(max-width:1180px){
+      .workspace{grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(560px,1fr) 390px}.right-pane{display:flex}.mobile-switch{display:none}
+      .lab-item{grid-template-columns:130px 1fr auto}
+    }
+    @media(max-width:830px){
+      .workspace{display:block;min-height:0}.left-pane,.right-pane{display:none}.bench{min-height:calc(100vh - 112px)}
+      .left-pane.mobile-open,.right-pane.mobile-open{display:flex;position:fixed;inset:66px 6px 38px;z-index:80;border:1px solid var(--ink)}
+      .mobile-switch{display:inline-flex}.experiment-shell{grid-template-columns:1fr}.trace-rail{max-height:42%;border-right:0;border-bottom:1px solid var(--ink)}
+      .lab-item{grid-template-columns:1fr}.stage-grid{grid-template-columns:1fr}.stage-section:nth-child(odd){border-right:0}
+      .run-tools{width:100%}.composer-foot{display:block}.composer-foot>div:last-child{margin-top:8px;justify-content:flex-end}
+    }
+
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⌘</div>
+      <div>
+        <h1>AI'Han BBY Ajan Laboratuvarı</h1>
+        <p>Keşfet · Kur · Çalıştır · Doğrula</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn mobile-switch" id="openModulesBtn" title="Modül kütüphanesini aç">🧩 <span class="label">Modüller</span></button>
+      <button class="btn mobile-switch" id="openLabsBtn" title="Laboratuvarları aç">🧪 <span class="label">Lablar</span></button>
+      <button class="btn warm" id="experienceAllBtn" title="Tüm modülleri eğitim koşusunda deneyimle">▶ <span class="label">Tüm sistemi deneyimle</span></button>
+      <button class="btn" id="newAgentBtn" title="Yeni ajan">＋ <span class="label">Yeni</span></button>
+      <button class="btn" id="savedAgentsBtn" title="Kayıtlı ajanlar">▣ <span class="label">Ajanlarım</span></button>
+      <button class="btn" id="importAgentBtn" title="Ajan JSON dosyası içe aktar">⇧ <span class="label">İçe aktar</span></button>
+      <button class="btn" id="exportAgentBtn" title="Ajanı JSON olarak dışa aktar">⇩ <span class="label">Dışa aktar</span></button>
+      <button class="btn primary" id="saveAgentBtn">● <span class="label">Ajanı kaydet</span></button>
+      <button class="icon-btn" id="settingsBtn" title="Ayarlar" aria-label="Ayarlar">⚙</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="pane left-pane" id="leftPane" aria-label="Modül kütüphanesi">
+      <div class="pane-head">
+        <h2>Modül Kütüphanesi</h2>
+        <p>Modülleri sürükleyip çalışma masasına bırak. Tıklayarak da ekleyebilirsin.</p>
+      </div>
+      <div class="pane-body">
+        <div class="searchbox"><span>⌕</span><input id="moduleSearch" type="search" placeholder="Modül ara…" aria-label="Modül ara"></div>
+        <div class="category-strip" id="categoryStrip" aria-label="Modül kategorileri"></div>
+        <div class="module-list" id="moduleList"></div>
+      </div>
+    </aside>
+
+    <section class="pane bench" aria-label="Ajan çalışma masası">
+      <div class="bench-top">
+        <div class="bench-title">
+          <div>
+            <h2 id="agentHeading">Danışma ve Konu Uzmanı Ajanı</h2>
+            <p>Her adımın girdisini, yaptığı işlemi, çıktısını ve sonraki modüle aktardığı veriyi deney sahnesinde izle.</p>
+          </div>
+          <div class="score" title="Ajan olgunluk puanı"><strong id="agentScore">0</strong><span>Olgunluk</span></div>
+        </div>
+        <div class="agent-meta">
+          <div class="field"><label for="agentName">Ajan adı</label><input id="agentName" value="Danışma ve Konu Uzmanı Ajanı"></div>
+          <div class="field"><label for="specialty">Uzmanlık alanı</label><select id="specialty"></select></div>
+          <div class="field"><label for="audience">Hedef kullanıcı</label><select id="audience"></select></div>
+        </div>
+      </div>
+
+      <div class="pipeline-wrap">
+        <div class="pipeline" id="pipeline" aria-label="Ajan modül akışı"></div>
+      </div>
+
+      <div class="composer">
+        <label class="sr-only" for="researchQuery">Araştırma görevi</label>
+        <textarea id="researchQuery" placeholder="Araştırma sorunuzu, kütüphane görevinizi veya analiz etmek istediğiniz konuyu yazın…"></textarea>
+        <div class="composer-foot">
+          <div>
+            <div class="run-tools">
+              <label class="sr-only" for="executionMode">Çalışma modu</label>
+              <select id="executionMode" title="Çalışma modu"><option value="training">Eğitim koşusu — tüm adımları deneyimle</option><option value="live">Canlı kaynaklar — gerçek API</option></select>
+              <label class="sr-only" for="runBehavior">Yürütme biçimi</label>
+              <select id="runBehavior" title="Yürütme biçimi"><option value="auto">Otomatik akış</option><option value="step">Adım adım</option></select>
+              <div class="run-state"><span class="pulse" id="runPulse"></span><span id="runStatus">Ajan çalışmaya hazır.</span></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px">
+            <button class="btn small" id="downloadTraceBtn">Deney kaydı</button>
+            <button class="btn small" id="resetRunBtn">Koşuyu sıfırla</button>
+            <button class="btn warm" id="runAgentBtn">▶ Koşuyu başlat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="pane right-pane" id="rightPane" aria-label="Laboratuvar ve çıktılar">
+      <div class="side-tabs" role="tablist">
+        <button class="active" data-tab="experiment" role="tab">DENEY SAHNESİ</button>
+        <button data-tab="labs" role="tab">LABORATUVAR SENARYOLARI</button>
+        <button data-tab="logs" role="tab">HAM AKIŞ GÜNLÜĞÜ</button>
+        <button data-tab="results" role="tab">KAYNAKLAR</button>
+        <button data-tab="report" role="tab">RAPOR</button>
+      </div>
+      <div class="tab-panel active" id="tab-experiment">
+        <div class="experiment-shell">
+          <section class="trace-rail" aria-label="Modül yürütme sırası">
+            <div class="trace-head"><strong>İşlem izi</strong><button class="btn small" id="showContextBtn">Veri belleği</button></div>
+            <div class="trace-progress"><span id="traceProgress"></span></div>
+            <div id="traceList"></div>
+          </section>
+          <section class="stage-view" id="stageView" aria-live="polite"></section>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-labs"><div class="lab-list" id="labList"></div></div>
+      <div class="tab-panel" id="tab-logs"><div class="log-list" id="logList"></div></div>
+      <div class="tab-panel" id="tab-results">
+        <div class="result-toolbar">
+          <button class="btn small" id="exportRISBtn">RIS</button>
+          <button class="btn small" id="exportBibBtn">BibTeX</button>
+          <button class="btn small" id="exportCSVBtn">CSV</button>
+        </div>
+        <div class="record-list" id="recordList"></div>
+      </div>
+      <div class="tab-panel" id="tab-report">
+        <div class="result-toolbar"><button class="btn small" id="copyReportBtn">Raporu kopyala</button><button class="btn small" id="downloadReportBtn">Markdown indir</button></div>
+        <pre class="report" id="reportOutput">Henüz rapor oluşturulmadı.</pre>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="status-strip">
+    <div><strong>Yerel çalışma:</strong> Ajan tasarımı ve kayıtlar tarayıcıda saklanır.</div>
+    <div class="hide-mobile">Canlı kaynaklar: Crossref · Europe PMC · OpenAlex · Open Library</div>
+    <div><a href="https://ayhanbzkrt.github.io/benaihan/" target="_blank" rel="noopener">Ayhan Bozkurt · AI'Han Academy</a></div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="configModal" role="dialog" aria-modal="true" aria-labelledby="configTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="configTitle">Modül ayarları</h2><button class="icon-btn" data-close="configModal" aria-label="Kapat">×</button></div>
+    <div class="modal-body" id="configBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="settingsTitle">Bağlantılar ve çalışma ayarları</h2><button class="icon-btn" data-close="settingsModal" aria-label="Kapat">×</button></div>
+    <div class="modal-body">
+      <div class="notice">OpenAlex, 2026 API düzeninde ücretsiz bir API anahtarı ister. Anahtar yalnızca bu tarayıcıda saklanır ve dışa aktarılan ajan dosyasına eklenmez. Crossref, Europe PMC ve Open Library için anahtar gerekmez.</div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field full"><label for="openAlexKey">OpenAlex API anahtarı</label><input id="openAlexKey" type="password" autocomplete="off" placeholder="Anahtarı buraya yapıştırın"></div>
+        <div class="field"><label for="resultLimit">Kaynak başına sonuç</label><input id="resultLimit" type="number" min="1" max="50" value="10"></div>
+        <div class="field"><label for="crossrefMail">Crossref polite pool e-postası (isteğe bağlı)</label><input id="crossrefMail" type="email" placeholder="ornek@kurum.edu.tr"></div>
+        <div class="field"><label for="interfaceDensity">Arayüz yoğunluğu</label><select id="interfaceDensity"><option value="comfortable">Rahat</option><option value="compact">Kompakt</option></select></div>
+        <div class="field"><label for="safeMode">Doğrulama yaklaşımı</label><select id="safeMode"><option value="strict">Sıkı — belirsizi açıkça göster</option><option value="balanced">Dengeli</option></select></div>
+        <div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-close="settingsModal">Vazgeç</button><button class="btn primary" id="saveSettingsBtn">Ayarları kaydet</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="savedModal" role="dialog" aria-modal="true" aria-labelledby="savedTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="savedTitle">Kayıtlı ajanlarım</h2><button class="icon-btn" data-close="savedModal" aria-label="Kapat">×</button></div>
+    <div class="modal-body"><div id="savedAgentsList" class="saved-list"></div></div>
+  </div>
+</div>
+
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+  const escapeHTML = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+  const normalizeText = value => String(value ?? '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9çğıöşü\s]/gi,' ').replace(/\s+/g,' ').trim();
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const yearNow = new Date().getFullYear();
+
+  const categoryStyles = {
+    'Danışma':'#dcece7','Bilgi Erişim':'#dbe8f4','Doğrulama':'#f6e4be','Metadata':'#e7e1f2','Kataloglama':'#e7e1f2',
+    'Koleksiyon':'#f1dedb','Açık Bilim':'#dcece7','Etik':'#f2d2cc','Koruma':'#dbe8f4','Kullanıcı Eğitimi':'#f6e4be',
+    'Raporlama':'#ece7dc','Arşiv':'#e7e1f2','E-Kaynaklar':'#dbe8f4','Yönetim':'#ece7dc'
+  };
+
+  const moduleCatalog = [
+    {type:'reference-interview',title:'Danışma Görüşmesi',category:'Danışma',icon:'💬',description:'Bilgi ihtiyacını, amacı, kapsamı ve beklenen çıktıyı yapılandırır.',config:{maxQuestions:5,tone:'cesaretlendirici'}},
+    {type:'research-scope',title:'Araştırma Kapsamı',category:'Danışma',icon:'🎯',description:'Disiplin, tarih, dil, yayın türü ve erişim ölçütlerini kaydeder.',config:{language:'Türkçe ve İngilizce',openAccessOnly:false,startYear:2015,endYear:yearNow}},
+    {type:'keyword-expander',title:'Terim ve Eş Anlamlı Üretici',category:'Bilgi Erişim',icon:'🧠',description:'Kavramları, yazım varyantlarını ve İngilizce karşılıkları genişletir.',config:{maxTerms:14,includeEnglish:true}},
+    {type:'boolean-builder',title:'Boolean Sorgu Mimarı',category:'Bilgi Erişim',icon:'⌘',description:'Terimleri AND, OR, NOT ve parantezlerle yeniden kullanılabilir sorguya dönüştürür.',config:{strategy:'balanced'}},
+    {type:'openalex-search',title:'OpenAlex Araması',category:'Bilgi Erişim',icon:'◉',description:'OpenAlex üzerinde gerçek akademik yayın kayıtları getirir.',config:{limit:10}},
+    {type:'crossref-search',title:'Crossref Araması',category:'Bilgi Erişim',icon:'✦',description:'Crossref REST API üzerinden gerçek DOI metadata kayıtları getirir.',config:{limit:10}},
+    {type:'europepmc-search',title:'Europe PMC Araması',category:'Bilgi Erişim',icon:'⚕',description:'Sağlık ve yaşam bilimleri literatürünü gerçek zamanlı tarar.',config:{limit:10,synonym:true}},
+    {type:'openlibrary-search',title:'Open Library Kitap Araması',category:'Bilgi Erişim',icon:'📚',description:'Kitap ve baskı kayıtlarını Open Library kataloğundan getirir.',config:{limit:10}},
+    {type:'sru-catalog-search',title:'SRU Katalog Araması',category:'Bilgi Erişim',icon:'🗄',description:'Yapılandırılabilir SRU/SRW uç noktasında kütüphane kataloğu taraması yapar.',config:{endpoint:'',schema:'dc',limit:10}},
+    {type:'deduplicate',title:'Yinelenen Kayıt Ayıklama',category:'Doğrulama',icon:'≋',description:'DOI, ISBN ve normalize edilmiş başlık benzerliğiyle tekrarları birleştirir.',config:{titleThreshold:.91}},
+    {type:'doi-verifier',title:'DOI Doğrulayıcı',category:'Doğrulama',icon:'✓',description:'DOI kayıtlarını Crossref üzerinde kontrol eder ve uyuşmazlıkları işaretler.',config:{maxRecords:12}},
+    {type:'relevance-ranker',title:'Uygunluk Sıralayıcı',category:'Doğrulama',icon:'↕',description:'Başlık, özet, yıl ve atıf verileriyle açıklanabilir uygunluk puanı üretir.',config:{titleWeight:4,abstractWeight:2,citationWeight:1}},
+    {type:'metadata-mapper',title:'Metadata Eşleyici',category:'Metadata',icon:'◇',description:'Kayıtları Dublin Core ve temel MARC 21 alanlarına eşler.',config:{target:'Dublin Core'}},
+    {type:'catalog-quality',title:'Katalog Kalite Denetimi',category:'Kataloglama',icon:'🔎',description:'Zorunlu alanları, tanımlayıcıları, erişim noktalarını ve tutarlılığı denetler.',config:{standard:'RDA / MARC 21'}},
+    {type:'collection-evaluator',title:'Koleksiyon Geliştirme Değerlendiricisi',category:'Koleksiyon',icon:'⚖',description:'Kayıtları güncellik, konu uyumu, erişim ve çeşitlilik ölçütleriyle değerlendirir.',config:{currentYearWeight:2,openAccessWeight:2}},
+    {type:'eresource-check',title:'E-Kaynak Lisans Kontrolü',category:'E-Kaynaklar',icon:'🔐',description:'Lisans, erişim, eşzamanlı kullanıcı, arşiv hakkı ve kullanım istatistiği sorularını yapılandırır.',config:{framework:'TERMS'}},
+    {type:'open-science-check',title:'Açık Bilim Denetimi',category:'Açık Bilim',icon:'🌐',description:'Açık erişim, veri paylaşımı, lisans ve kalıcı tanımlayıcı göstergelerini inceler.',config:{}},
+    {type:'privacy-ethics-check',title:'Etik ve Mahremiyet Denetimi',category:'Etik',icon:'🛡',description:'Kişisel veri, dış servis, telif, yanlılık ve doğrulama risklerini görünür kılar.',config:{jurisdiction:'KVKK'}},
+    {type:'preservation-plan',title:'Dijital Koruma Planlayıcı',category:'Koruma',icon:'◫',description:'Dosya biçimi, bütünlük kontrolü, kopya stratejisi ve metadata planı oluşturur.',config:{copies:3,checksum:'SHA-256'}},
+    {type:'archive-arrangement',title:'Arşiv Düzenleme Planı',category:'Arşiv',icon:'🗂',description:'Fon, seri, dosya düzeyleri ile provenans ve özgün düzen ilkelerine göre plan üretir.',config:{standard:'ISAD(G)'}},
+    {type:'information-literacy-plan',title:'Bilgi Okuryazarlığı Dersi',category:'Kullanıcı Eğitimi',icon:'🎓',description:'Öğrenme hedefi, etkinlik, süre ve ölçülebilir değerlendirme planı üretir.',config:{audience:'BBY lisans öğrencileri',durationMinutes:50}},
+    {type:'service-blueprint',title:'Kütüphane Hizmet Tasarımı',category:'Yönetim',icon:'⚙',description:'Kullanıcı yolculuğu, ön yüz, arka yüz, temas noktaları ve başarı ölçütleri oluşturur.',config:{service:'Danışma hizmeti'}},
+    {type:'citation-builder',title:'Atıf Oluşturucu',category:'Raporlama',icon:'❞',description:'Doğrulanmış metadata üzerinden APA ve Chicago kaynakça dizgileri üretir.',config:{style:'Chicago'}},
+    {type:'evidence-table',title:'Kanıt Tablosu',category:'Raporlama',icon:'▦',description:'Kaynak, yöntem, bulgu, sınırlılık ve doğrulama alanlarını tabloya dönüştürür.',config:{maxRows:20}},
+    {type:'subject-specialist',title:'Konu Uzmanı Yorumu',category:'Danışma',icon:'🧭',description:'Yapılandırılmış veriyi seçilen konu uzmanlığına göre yorumlar.',config:{specialty:'Bilgi ve Belge Yönetimi'}},
+    {type:'report-generator',title:'Araştırma Raporu',category:'Raporlama',icon:'📄',description:'Sorgu, strateji, kaynaklar, doğrulama ve sınırlılıkları rapora dönüştürür.',config:{format:'Markdown'}}
+  ];
+
+  const labCases = [
+    {id:'full-experience',title:'BBY Ajan Sistemi — Baştan Sona Deney',area:'Tüm Kütüphanecilik Alanları',level:'Kapsamlı',duration:'Serbest',brief:'26 modülün tamamını eğitim koşusunda adım adım çalıştır; her girdi, işlem, çıktı ve veri aktarımını izle.',query:'Üniversite kütüphanelerinde üretken Yapay Zekâ okuryazarlığı hizmeti için araştırma, koleksiyon, metadata, etik, koruma ve kullanıcı eğitimi planı oluştur',modules:['reference-interview','research-scope','keyword-expander','boolean-builder','crossref-search','openalex-search','europepmc-search','openlibrary-search','sru-catalog-search','deduplicate','doi-verifier','relevance-ranker','metadata-mapper','catalog-quality','collection-evaluator','eresource-check','open-science-check','privacy-ethics-check','preservation-plan','archive-arrangement','information-literacy-plan','service-blueprint','citation-builder','evidence-table','subject-specialist','report-generator']},
+    {id:'reference-desk',title:'Belirsiz Sorudan Araştırma Planına',area:'Danışma Hizmetleri',level:'Başlangıç',duration:'35 dk',brief:'Bir lisansüstü öğrencinin geniş konusunu yapılandırılmış araştırma sorusuna dönüştür.',query:'Üniversite kütüphanelerinde üretken Yapay Zekâ kullanımı üzerine tez yazmak istiyorum.',modules:['reference-interview','research-scope','keyword-expander','boolean-builder','subject-specialist','report-generator']},
+    {id:'systematic-search',title:'Kanıta Dayalı Literatür Taraması',area:'Akademik Bilgi Erişim',level:'İleri',duration:'70 dk',brief:'Birden fazla açık akademik kaynağı tarayan, tekrarları ayıklayan ve DOI doğrulayan ajan kur.',query:'Academic libraries generative AI literacy programs for graduate students',modules:['keyword-expander','boolean-builder','openalex-search','crossref-search','deduplicate','doi-verifier','relevance-ranker','evidence-table','citation-builder','report-generator']},
+    {id:'health-evidence',title:'Sağlık Bilimleri Konu Uzmanı',area:'Konu Kütüphaneciliği',level:'İleri',duration:'60 dk',brief:'Europe PMC ve Crossref kayıtlarını birleştirerek doğrulanabilir kanıt dosyası üret.',query:'Digital health literacy interventions among older adults',modules:['research-scope','keyword-expander','boolean-builder','europepmc-search','crossref-search','deduplicate','doi-verifier','evidence-table','citation-builder','report-generator']},
+    {id:'catalog-metadata',title:'Katalog ve Metadata Dönüştürme',area:'Bilginin Düzenlenmesi',level:'Orta',duration:'45 dk',brief:'Akademik ve kitap kayıtlarını Dublin Core ile temel MARC 21 alanlarına eşle.',query:'Artificial intelligence applications in library metadata enrichment',modules:['openalex-search','crossref-search','openlibrary-search','deduplicate','doi-verifier','metadata-mapper','catalog-quality','report-generator']},
+    {id:'collection-development',title:'Koleksiyon Geliştirme Karar Desteği',area:'Koleksiyon Yönetimi',level:'Orta',duration:'45 dk',brief:'Yayınları güncellik, erişim, konu uyumu ve çeşitlilik açısından değerlendir.',query:'Data literacy education for librarians',modules:['keyword-expander','openalex-search','crossref-search','deduplicate','relevance-ranker','collection-evaluator','open-science-check','report-generator']},
+    {id:'digital-preservation',title:'Dijital Koruma İş Akışı',area:'Dijital Arşiv ve Koruma',level:'Orta',duration:'40 dk',brief:'Yerel tarih koleksiyonu için bütünlük, kopyalama ve denetim stratejisi hazırla.',query:'Yerel tarih fotoğraf koleksiyonu: TIFF, JPEG, PDF ve WAV dosyaları',modules:['research-scope','privacy-ethics-check','preservation-plan','archive-arrangement','report-generator']},
+    {id:'information-literacy',title:'Bilgi Okuryazarlığı Atölyesi',area:'Kullanıcı Eğitimi',level:'Başlangıç',duration:'40 dk',brief:'Birinci sınıf öğrencileri için hayalet kaynak ve DOI doğrulama dersi tasarla.',query:'Birinci sınıf öğrencileri için hayalet kaynak ve DOI doğrulama atölyesi',modules:['reference-interview','privacy-ethics-check','information-literacy-plan','report-generator']},
+    {id:'open-science',title:'Açık Bilim ve Akademik İletişim',area:'Bilimsel İletişim',level:'Orta',duration:'50 dk',brief:'Yayınların açık erişim, veri paylaşımı ve kalıcı tanımlayıcı görünümünü incele.',query:'Open science practices in library and information science education',modules:['openalex-search','crossref-search','deduplicate','doi-verifier','open-science-check','citation-builder','report-generator']},
+    {id:'eresources',title:'E-Kaynak Lisans Danışmanı',area:'Süreli Yayınlar ve E-Kaynaklar',level:'İleri',duration:'55 dk',brief:'Bir veri tabanı lisansını erişim, arşiv hakkı ve kullanım koşulları açısından değerlendiren ajan kur.',query:'Akademik veri tabanı lisansı: eşzamanlı kullanıcı, uzaktan erişim, ILL, ders paketi ve kalıcı erişim koşulları',modules:['reference-interview','research-scope','eresource-check','privacy-ethics-check','service-blueprint','report-generator']},
+    {id:'public-library',title:'Halk Kütüphanesi Hizmet Tasarımı',area:'Halk Kütüphaneleri',level:'Orta',duration:'50 dk',brief:'Genç yetişkinler için dijital beceri hizmetini kullanıcı yolculuğu ve ölçütlerle tasarla.',query:'Halk kütüphanesinde 15-24 yaş grubu için ücretsiz dijital beceri ve Yapay Zekâ okuryazarlığı hizmeti',modules:['reference-interview','research-scope','privacy-ethics-check','information-literacy-plan','service-blueprint','report-generator']}
+  ];
+
+  const specialties = ['Bilgi ve Belge Yönetimi','Akademik Kütüphaneler','Halk Kütüphaneleri','Okul Kütüphaneleri','Çocuk Kütüphaneciliği','Danışma Hizmetleri','Bilgi Erişim','Kataloglama ve Metadata','Koleksiyon Geliştirme','Süreli Yayınlar ve E-Kaynaklar','Araştırma Verisi Yönetimi','Açık Bilim ve Akademik İletişim','Kurumsal Arşivler','Dijital Koruma','Arşivcilik','Bilgi Okuryazarlığı','Kütüphane Yönetimi','Erişilebilir Kütüphane Hizmetleri','Sağlık Bilimleri Kütüphaneciliği','Hukuk Kütüphaneciliği','Mühendislik ve Fen Bilimleri Kütüphaneciliği','Sosyal ve Beşerî Bilimler Kütüphaneciliği'];
+  const audiences = ['BBY lisans öğrencileri','Lisans öğrencileri','Lisansüstü araştırmacılar','Akademisyenler','Kütüphaneciler','Çocuklar 7–12','Gençler 13–18','Halk kütüphanesi kullanıcıları','Araştırma grupları','Kurum yöneticileri'];
+
+  const synonymMap = {
+    'yapay zeka':['yapay zekâ','artificial intelligence','AI','machine intelligence'],
+    'üretken yapay zeka':['üretken Yapay Zekâ','generative AI','GenAI','large language model','LLM'],
+    'kütüphane':['kütüphane','library','libraries','information center','bilgi merkezi'],
+    'kütüphaneci':['kütüphaneci','librarian','information professional','bilgi profesyoneli'],
+    'bilgi okuryazarlığı':['bilgi okuryazarlığı','information literacy','research literacy','metaliteracy'],
+    'dijital okuryazarlık':['dijital okuryazarlık','digital literacy','digital skills','digital competence'],
+    'akademik kütüphane':['akademik kütüphane','academic library','university library','higher education library'],
+    'araştırmacı':['araştırmacı','researcher','scholar','graduate student'],
+    'açık bilim':['açık bilim','open science','open research','scholarly communication'],
+    'metadata':['metadata','üstveri','bibliographic metadata','metadata enrichment'],
+    'kataloglama':['kataloglama','cataloging','cataloguing','bibliographic description'],
+    'koleksiyon geliştirme':['koleksiyon geliştirme','collection development','collection management','resource selection'],
+    'dijital koruma':['dijital koruma','digital preservation','digital curation','long-term preservation'],
+    'sağlık okuryazarlığı':['sağlık okuryazarlığı','health literacy','digital health literacy','eHealth literacy'],
+    'yaşlı yetişkin':['yaşlı yetişkin','older adult','elderly','ageing population'],
+    'eğitim':['eğitim','education','teaching','instruction','learning'],
+    'etik':['etik','ethics','responsible AI','academic integrity'],
+    'gizlilik':['gizlilik','privacy','data protection','confidentiality'],
+    'erişilebilirlik':['erişilebilirlik','accessibility','inclusive design','universal design']
+  };
+
+  const state = {
+    workflow: [],
+    activeCategory: 'Tümü',
+    logs: [],
+    records: [],
+    context: {},
+    trace: [],
+    selectedTrace: -1,
+    running: false,
+    paused: false,
+    activeRun: null,
+    executionMode: 'training',
+    runBehavior: 'auto',
+    settings: {openAlexKey:'',resultLimit:10,crossrefMail:'',interfaceDensity:'comfortable',safeMode:'strict'}
+  };
+
+  const els = Object.fromEntries([...document.querySelectorAll('[id]')].map(el => [el.id, el]));
+
+  function makeInstance(type){
+    const base = moduleCatalog.find(m => m.type === type);
+    if(!base) throw new Error('Bilinmeyen modül: ' + type);
+    return {...base,id:uid(),enabled:true,config:JSON.parse(JSON.stringify(base.config || {}))};
+  }
+
+  function toast(message,type='success'){
+    const node=document.createElement('div');node.className='toast '+type;node.textContent=message;els.toastStack.appendChild(node);
+    setTimeout(()=>node.remove(),3400);
+  }
+
+  function openModal(id){document.getElementById(id).classList.add('open')}
+  function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+  function renderSelects(){
+    els.specialty.innerHTML=specialties.map(x=>`<option>${escapeHTML(x)}</option>`).join('');
+    els.audience.innerHTML=audiences.map(x=>`<option>${escapeHTML(x)}</option>`).join('');
+  }
+
+  function renderCategories(){
+    const cats=['Tümü',...new Set(moduleCatalog.map(m=>m.category))];
+    els.categoryStrip.innerHTML=cats.map(cat=>`<button class="chip ${state.activeCategory===cat?'active':''}" data-category="${escapeHTML(cat)}">${escapeHTML(cat)}</button>`).join('');
+  }
+
+  function renderModules(){
+    const q=normalizeText(els.moduleSearch.value);
+    const rows=moduleCatalog.filter(m=>(state.activeCategory==='Tümü'||m.category===state.activeCategory)&&(!q||normalizeText(m.title+' '+m.description+' '+m.category).includes(q)));
+    els.moduleList.innerHTML=rows.map(m=>`
+      <article class="module-card" draggable="true" data-module-type="${m.type}" tabindex="0" role="button" aria-label="${escapeHTML(m.title)} modülünü ekle">
+        <div class="module-icon" style="background:${categoryStyles[m.category]||'#ece7dc'}">${m.icon}</div>
+        <div><h3>${escapeHTML(m.title)}</h3><p>${escapeHTML(m.description)}</p><span class="category-label">${escapeHTML(m.category)}</span></div>
+        <div class="add" aria-hidden="true">＋</div>
+      </article>`).join('') || '<div class="empty-state"><div><span class="big">⌕</span><strong>Modül bulunamadı</strong><span>Arama ifadenizi değiştirin.</span></div></div>';
+  }
+
+  function calculateScore(){
+    const types=state.workflow.filter(m=>m.enabled).map(m=>m.type);let score=Math.min(types.length*5,30);
+    const groups=[['reference-interview','research-scope'],['keyword-expander','boolean-builder'],['openalex-search','crossref-search','europepmc-search','openlibrary-search','sru-catalog-search'],['deduplicate','doi-verifier','relevance-ranker'],['privacy-ethics-check'],['report-generator','evidence-table','citation-builder']];
+    groups.forEach((g,i)=>{if(g.some(x=>types.includes(x)))score += i===2?15:10});
+    if(types.includes('deduplicate')&&types.some(x=>x.includes('search')))score+=5;
+    return Math.min(100,score);
+  }
+
+  function renderPipeline(){
+    els.agentScore.textContent=calculateScore();
+    if(!state.workflow.length){
+      els.pipeline.innerHTML='<div class="empty-state"><div><span class="big">🧩</span><strong>Ajanını modüllerle kur</strong><span>Soldaki modülü sürükleyip buraya bırak veya bir laboratuvar senaryosu yükle.</span></div></div>';
+      return;
+    }
+    els.pipeline.innerHTML=state.workflow.map((m,index)=>`
+      ${index?'<div class="connector"></div>':''}
+      <article class="flow-node ${m.enabled?'':'disabled'}" draggable="true" data-node-id="${m.id}">
+        <div class="handle" title="Sürükleyerek sırala">⠿</div>
+        <div class="node-icon" style="background:${categoryStyles[m.category]||'#ece7dc'}">${m.icon}</div>
+        <div class="node-copy"><h3>${index+1}. ${escapeHTML(m.title)}</h3><p>${escapeHTML(m.description)}</p></div>
+        <div class="node-actions">
+          <button data-action="toggle" data-id="${m.id}" title="${m.enabled?'Devre dışı bırak':'Etkinleştir'}">${m.enabled?'●':'○'}</button>
+          <button data-action="config" data-id="${m.id}" title="Ayarlar">⚙</button>
+          <button data-action="remove" data-id="${m.id}" title="Kaldır">×</button>
+        </div>
+      </article>`).join('');
+  }
+
+  function renderLabs(){
+    els.labList.innerHTML=labCases.map(lab=>`
+      <article class="lab-item">
+        <div class="lab-kicker"><span class="lab-area">${escapeHTML(lab.area)}</span><br><span class="level">${escapeHTML(lab.level)} · ${escapeHTML(lab.duration)}</span></div>
+        <div><h3>${escapeHTML(lab.title)}</h3><p>${escapeHTML(lab.brief)}</p></div>
+        <div class="lab-actions"><button class="btn small primary" data-run-lab="${lab.id}">Yükle ve deney</button><button class="btn small" data-load-lab="${lab.id}">Yalnız yükle</button><button class="btn small" data-preview-lab="${lab.id}">Görev</button></div>
+      </article>`).join('');
+  }
+
+  function renderLogs(){
+    els.logList.innerHTML=state.logs.length?state.logs.slice().reverse().map(log=>`
+      <div class="log-item ${log.status}"><strong>${escapeHTML(log.module)}</strong><br>${escapeHTML(log.message)}<div class="log-meta"><span>${escapeHTML(log.status)}</span><span>${escapeHTML(log.time)}</span></div></div>`).join(''):'<div class="empty-state"><div><span class="big">☷</span><strong>Akış günlüğü boş</strong><span>Ajan çalıştırıldığında her modülün durumu burada görünür.</span></div></div>';
+  }
+
+  function renderRecords(){
+    els.recordList.innerHTML=state.records.length?state.records.map((r,index)=>`
+      <article class="record" data-index="${String(index+1).padStart(2,'0')}">
+        <h4>${r.url&&!r.synthetic?`<a href="${escapeHTML(r.url)}" target="_blank" rel="noopener">${escapeHTML(r.title||'Başlıksız kayıt')}</a>`:escapeHTML(r.title||'Başlıksız kayıt')}</h4>
+        <div class="record-meta">${escapeHTML((r.authors||[]).slice(0,4).join('; ')||'Yazar bilgisi yok')} · ${escapeHTML(r.year||'Tarih yok')} · ${escapeHTML(r.venue||r.type||'Kaynak belirtilmemiş')}</div>
+        <div class="record-tags"><span class="tag blue ${r.synthetic?'training-tag':''}">${escapeHTML(r.synthetic?'EĞİTİM KAYDI — GERÇEK YAYIN DEĞİL':r.source||'Kaynak')}</span>${r.doi?`<span class="tag">DOI</span>`:''}${r.openAccess===true?'<span class="tag">Açık erişim</span>':''}${r.synthetic?(r.verified===true?'<span class="tag">Eğitim kararı: eşleşti</span>':r.verified===false?'<span class="tag bad">Eğitim kararı: çelişkili</span>':'<span class="tag warn">Eğitim kararı: belirsiz</span>'):(r.verified===true?'<span class="tag">Doğrulandı</span>':r.verified===false?'<span class="tag bad">Doğrulanamadı</span>':'<span class="tag warn">Kontrol edilmedi</span>')}${r.relevance!=null?`<span class="tag">Uygunluk ${Math.round(r.relevance)}</span>`:''}</div>
+      </article>`).join(''):'<div class="empty-state"><div><span class="big">⌕</span><strong>Kaynak kaydı yok</strong><span>Eğitim koşusunda bütün veri dönüşümünü; canlı koşuda gerçek API sonuçlarını burada görebilirsiniz.</span></div></div>';
+  }
+
+  function renderReport(){els.reportOutput.textContent=state.context.report||'Henüz rapor oluşturulmadı.'}
+
+
+  function safeClone(value){
+    try{return JSON.parse(JSON.stringify(value,(key,val)=>key==='raw'?undefined:val))}catch(e){return String(value)}
+  }
+  function contextSummary(ctx){
+    return {
+      görev:ctx.query||'',
+      kayıt_sayısı:(ctx.records||[]).length,
+      kavram_grubu:ctx.terms?.groups?.length||0,
+      boolean_sorgu:ctx.booleanQuery||'',
+      doğrulanan:(ctx.records||[]).filter(r=>r.verified===true).length,
+      metadata_satırı:ctx.metadata?.length||0,
+      kanıt_satırı:ctx.evidence?.length||0,
+      üretilen_bileşenler:Object.keys(ctx).filter(k=>!['records','query','startedAt'].includes(k))
+    };
+  }
+  function moduleOutputData(type,ctx){
+    const map={
+      'reference-interview':ctx.interview,'research-scope':ctx.scope,'keyword-expander':ctx.terms,'boolean-builder':ctx.booleanQuery,
+      'crossref-search':(ctx.records||[]).filter(r=>r.source==='Crossref').slice(-8),'openalex-search':(ctx.records||[]).filter(r=>r.source==='OpenAlex'||r.trainingSource==='OpenAlex').slice(-8),
+      'europepmc-search':(ctx.records||[]).filter(r=>r.source==='Europe PMC'||r.trainingSource==='Europe PMC').slice(-8),'openlibrary-search':(ctx.records||[]).filter(r=>r.source==='Open Library'||r.trainingSource==='Open Library').slice(-8),
+      'sru-catalog-search':(ctx.records||[]).filter(r=>r.source==='SRU Eğitim Kataloğu'||r.source==='SRU').slice(-8),'deduplicate':ctx.records,'doi-verifier':(ctx.records||[]).map(r=>({title:r.title,verified:r.verified,note:r.verificationNote})),
+      'relevance-ranker':(ctx.records||[]).map(r=>({title:r.title,relevance:r.relevance})).slice(0,12),'metadata-mapper':ctx.metadata,'catalog-quality':ctx.catalogAudit,
+      'collection-evaluator':ctx.collection,'eresource-check':ctx.eresource,'open-science-check':ctx.openScience,'privacy-ethics-check':ctx.ethics,
+      'preservation-plan':ctx.preservation,'archive-arrangement':ctx.archivePlan,'information-literacy-plan':ctx.lesson,'service-blueprint':ctx.service,
+      'citation-builder':ctx.citations,'evidence-table':ctx.evidence,'subject-specialist':ctx.specialist,'report-generator':ctx.report
+    };
+    return safeClone(map[type]??contextSummary(ctx));
+  }
+  function describeProcess(type){
+    const descriptions={
+      'reference-interview':'Görev metnindeki eksik kapsam öğelerini tarar ve yalnızca gerekli danışma sorularını üretir.',
+      'research-scope':'Uzmanlık, kullanıcı, dil, tarih ve açık erişim tercihlerini yapılandırılmış kapsama dönüştürür.',
+      'keyword-expander':'Kavramları eş anlamlı, İngilizce karşılık ve alan terimleriyle genişletir.',
+      'boolean-builder':'Kavram gruplarını OR ile, ayrı kavramları AND ile bağlayarak sorgu kurar.',
+      'crossref-search':'Canlı modda Crossref REST API’ye istek yollar; eğitim modunda şeffaf laboratuvar kayıtları üretir.',
+      'openalex-search':'Canlı modda OpenAlex API’sini; eğitim modunda etiketli öğrenme kayıtlarını kullanır.',
+      'europepmc-search':'Sağlık/yaşam bilimleri kaynaklarını Europe PMC biçiminde işler.',
+      'openlibrary-search':'Kitap kayıtlarını Open Library veri modeline göre normalize eder.',
+      'sru-catalog-search':'SRU/XML katalog sonucunu ortak kayıt modeline dönüştürür.',
+      'deduplicate':'DOI, ISBN ve başlık benzerliği üzerinden yinelenen kayıtları birleştirir; provenansı korur.',
+      'doi-verifier':'Canlı modda Crossref kaydıyla başlık eşleşmesini kontrol eder; eğitim modunda doğrulama karar ağacını canlandırır.',
+      'relevance-ranker':'Görev terimlerinin başlık ve özetteki görünümü ile atıf/güncellik göstergelerini açıklanabilir puana çevirir.',
+      'metadata-mapper':'Ortak kaydı Dublin Core ve temel MARC 21 alanlarına eşler; eksik alan uydurmaz.',
+      'catalog-quality':'Başlık, sorumluluk, tarih ve tanımlayıcı alanlarını denetler.',
+      'collection-evaluator':'Güncellik, erişim, konu uyumu ve doğrulama göstergeleriyle karar desteği üretir.',
+      'eresource-check':'Lisans incelemesi için erişim, ILL, arşiv ve veri madenciliği sorularını oluşturur.',
+      'open-science-check':'DOI, açık erişim ve lisans metadata’sını ayırarak belirsizliği işaretler.',
+      'privacy-ethics-check':'Veri minimizasyonu, üçüncü taraf aktarımı, telif ve insan onayı risklerini görünür kılar.',
+      'preservation-plan':'3-2-1 kopyalama, kontrol toplamı ve PREMIS olay kaydı adımlarını kurar.',
+      'archive-arrangement':'Provenans ve özgün düzen ilkeleriyle hiyerarşik arşiv planı üretir.',
+      'information-literacy-plan':'Ölçülebilir hedef, ders akışı ve değerlendirme ölçütü oluşturur.',
+      'service-blueprint':'Kullanıcı yolculuğu, ön alan, arka alan ve başarı ölçütlerini hizalar.',
+      'citation-builder':'Eksik alanları tamamlamadan APA ve Chicago dizgileri üretir.',
+      'evidence-table':'Tam metin yoksa yöntem/bulgu uydurmadan kanıt tablosu sınırlarını kaydeder.',
+      'subject-specialist':'Seçilen kütüphanecilik alanına göre mesleki öneri ve sınırlılıkları üretir.',
+      'report-generator':'Akış belleğindeki tüm doğrulanabilir bileşenleri tek raporda birleştirir.'
+    };return descriptions[type]||'Girdiyi işler ve yapılandırılmış çıktıyı sonraki modüle aktarır.';
+  }
+  function prettyData(data){
+    if(typeof data==='string')return data;
+    return JSON.stringify(data,null,2);
+  }
+  function renderTrace(){
+    const total=state.activeRun?.modules?.length||state.workflow.filter(m=>m.enabled).length||0;
+    const complete=state.trace.filter(t=>['success','error'].includes(t.status)).length;
+    if(els.traceProgress)els.traceProgress.style.width=(total?Math.round(complete/total*100):0)+'%';
+    if(!state.trace.length){
+      els.traceList.innerHTML='<div class="stage-empty" style="height:230px"><div><b>Henüz işlem izi yok</b><span>Bir laboratuvar yükleyip koşuyu başlatın. Adım adım modunda her tıklama bir modülü çalıştırır.</span></div></div>';
+      els.stageView.innerHTML='<div class="stage-empty"><div><b>Ajanın nasıl çalıştığını burada göreceksiniz</b><span>Girdi → işlem → çıktı → aktarılan veri zinciri, süreler ve hatalar tek tek gösterilir.</span></div></div>';
+      return;
+    }
+    els.traceList.innerHTML=state.trace.map((t,i)=>`<div class="trace-step ${t.status} ${i===state.selectedTrace?'selected':''}" data-trace-index="${i}"><span class="trace-num">${i+1}</span><div><strong>${escapeHTML(t.title)}</strong><small>${escapeHTML(t.message||t.status)}</small></div><span class="trace-time">${t.durationMs!=null?t.durationMs+' ms':''}</span></div>`).join('');
+    if(state.selectedTrace<0)state.selectedTrace=state.trace.length-1;
+    renderStage(state.selectedTrace);
+    markPipelineState();
+  }
+  function markPipelineState(){
+    const traceById=new Map(state.trace.map(t=>[t.instanceId,t]));
+    els.pipeline.querySelectorAll('[data-node-id]').forEach(node=>{
+      const t=traceById.get(node.dataset.nodeId);node.classList.remove('active-step','done-step','error-step');
+      if(!t)return;if(t.status==='running')node.classList.add('active-step');if(t.status==='success')node.classList.add('done-step');if(t.status==='error')node.classList.add('error-step');
+    });
+  }
+  function renderStage(index){
+    const t=state.trace[index];if(!t)return;
+    const before=prettyData(t.inputSummary);const output=prettyData(t.outputData);const after=prettyData(t.afterSummary);
+    els.stageView.innerHTML=`
+      <div class="mode-note">${state.executionMode==='training'?'EĞİTİM KOŞUSU: Bibliyografik kayıtlar açıkça etiketlenmiş öğrenme verisidir; gerçek yayın veya doğrulama sonucu değildir.':'CANLI KOŞU: Arama modülleri gerçek dış servislere bağlanır; bağlantı ve API koşulları geçerlidir.'}</div>
+      <div class="stage-title"><div><h3>${escapeHTML(t.title)}</h3><p>${escapeHTML(t.category)} · ${escapeHTML(t.startedAtLabel||'')}</p></div><span class="stage-status">${escapeHTML(t.status)}</span></div>
+      <div class="data-strip"><span>Adım <b>${index+1}/${state.activeRun?.modules?.length||state.trace.length}</b></span><span>Süre <b>${t.durationMs??'—'} ms</b></span><span>Kayıt <b>${t.afterSummary?.kayıt_sayısı??0}</b></span><span>Bellek bileşeni <b>${t.afterSummary?.üretilen_bileşenler?.length??0}</b></span></div>
+      <div class="stage-grid">
+        <section class="stage-section"><h4>Modülün aldığı girdi</h4><pre class="stage-code">${escapeHTML(before)}</pre></section>
+        <section class="stage-section"><h4>Modül ne yaptı?</h4><p>${escapeHTML(describeProcess(t.type))}</p><p><strong>Çalışma sonucu:</strong> ${escapeHTML(t.message||'')}</p></section>
+        <section class="stage-section full"><h4>Üretilen çıktı</h4><pre class="stage-code">${escapeHTML(output)}</pre></section>
+        <section class="stage-section full"><h4>Sonraki modüle aktarılan çalışma belleği</h4><pre class="stage-code">${escapeHTML(after)}</pre></section>
+      </div>`;
+  }
+  function trainingRecords(source,query,count=4){
+    const subjects=getQueryTerms(query).slice(0,4);const base=subjects.join(' ')||'kütüphane araştırması';
+    return Array.from({length:count},(_,i)=>({
+      id:'training:'+source+':'+i+':'+uid(),title:`[Eğitim Kaydı ${i+1}] ${base} — ${['kavramsal çerçeve','uygulama senaryosu','etik değerlendirme','kullanıcı eğitimi'][i%4]}`,
+      authors:[`Laboratuvar Yazarı ${i+1}`],year:yearNow-(i%5),venue:'AI’Han BBY Eğitim Veri Seti',doi:'',isbn:'',type:i===3?'book':'training-record',
+      abstract:`Bu kayıt yalnızca ${source} veri yapısını ve ajan akışını öğretmek için üretilmiştir. Gerçek yayın değildir. Konu terimleri: ${subjects.join(', ')}.`,
+      url:'',source:'Eğitim Veri Seti',trainingSource:source,synthetic:true,openAccess:i%2===0,citedBy:i*3,verified:null,raw:{training:true,sourceShape:source}
+    }));
+  }
+  function downloadTrace(){
+    const payload={app:'AIHan BBY Ajan Laboratuvarı',mode:state.executionMode,behavior:state.runBehavior,agent:workflowPayload().agent,trace:state.trace,context:safeClone(state.context),exportedAt:new Date().toISOString()};
+    download(slug(els.agentName.value)+'-deney-kaydi.json',JSON.stringify(payload,null,2),'application/json');
+  }
+  function resetRun(){
+    state.trace=[];state.selectedTrace=-1;state.activeRun=null;state.logs=[];state.records=[];state.context={};state.running=false;els.runAgentBtn.disabled=false;els.runAgentBtn.textContent='▶ Koşuyu başlat';els.runPulse.classList.remove('running');els.runStatus.textContent='Koşu sıfırlandı; ajan akışı korunuyor.';renderTrace();renderLogs();renderRecords();renderReport();markPipelineState();
+  }
+
+  function addModule(type,atIndex=null){
+    const instance=makeInstance(type);
+    if(atIndex===null||atIndex<0||atIndex>state.workflow.length)state.workflow.push(instance);else state.workflow.splice(atIndex,0,instance);
+    renderPipeline();toast(instance.title+' eklendi.');
+  }
+
+  function loadLab(id){
+    const lab=labCases.find(x=>x.id===id);if(!lab)return;
+    state.workflow=lab.modules.map(makeInstance);els.researchQuery.value=lab.query;els.agentName.value=lab.title+' Ajanı';els.agentHeading.textContent=els.agentName.value;
+    resetRun();renderPipeline();closeMobilePanes();switchTab('experiment');toast('Laboratuvar akışı yüklendi.');
+  }
+  function runLab(id){
+    state.executionMode='training';els.executionMode.value='training';state.runBehavior='auto';els.runBehavior.value='auto';loadLab(id);runAgent();
+  }
+
+  function previewLab(id){
+    const lab=labCases.find(x=>x.id===id);if(!lab)return;
+    alert(`${lab.title}\n\nAlan: ${lab.area}\nDüzey: ${lab.level}\nSüre: ${lab.duration}\n\nGörev:\n${lab.brief}\n\nBaşlangıç sorgusu:\n${lab.query}`);
+  }
+
+  function configFields(module){
+    return Object.entries(module.config||{}).map(([key,value])=>{
+      const label=key.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase());
+      if(typeof value==='boolean')return `<div class="field"><label>${escapeHTML(label)}</label><select data-config-key="${key}"><option value="true" ${value?'selected':''}>Evet</option><option value="false" ${!value?'selected':''}>Hayır</option></select></div>`;
+      if(typeof value==='number')return `<div class="field"><label>${escapeHTML(label)}</label><input type="number" step="any" data-config-key="${key}" value="${value}"></div>`;
+      return `<div class="field"><label>${escapeHTML(label)}</label><input data-config-key="${key}" value="${escapeHTML(value)}"></div>`;
+    }).join('') || '<div class="notice full">Bu modülün ek ayarı yoktur.</div>';
+  }
+
+  function openConfig(id){
+    const m=state.workflow.find(x=>x.id===id);if(!m)return;
+    els.configTitle.textContent=m.title+' — Ayarlar';
+    els.configBody.innerHTML=`<div class="form-grid">${configFields(m)}<div class="full" style="display:flex;justify-content:flex-end;gap:8px"><button class="btn" data-close="configModal">Vazgeç</button><button class="btn primary" id="saveConfigBtn">Ayarları uygula</button></div></div>`;
+    openModal('configModal');
+    document.getElementById('saveConfigBtn').onclick=()=>{
+      els.configBody.querySelectorAll('[data-config-key]').forEach(input=>{
+        const key=input.dataset.configKey;const old=m.config[key];let val=input.value;
+        if(typeof old==='boolean')val=val==='true';if(typeof old==='number')val=Number(val);m.config[key]=val;
+      });
+      closeModal('configModal');renderPipeline();toast('Modül ayarları güncellendi.');
+    };
+  }
+
+  function switchTab(name){
+    document.querySelectorAll('.side-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name));
+  }
+
+  function addLog(module,message,status='success'){
+    state.logs.push({module,message,status,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});renderLogs();
+  }
+
+  async function fetchJSON(url,timeout=18000){
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
+    try{
+      const res=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
+      if(!res.ok)throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }finally{clearTimeout(timer)}
+  }
+
+  function rebuildAbstract(inverted){
+    if(!inverted)return '';
+    const words=[];Object.entries(inverted).forEach(([word,positions])=>positions.forEach(pos=>words[pos]=word));return words.filter(Boolean).join(' ');
+  }
+
+  function crossrefRecord(item){
+    const date=item.published?.['date-parts']?.[0]||item.issued?.['date-parts']?.[0]||[];
+    const doi=item.DOI||'';
+    return {id:'crossref:'+ (doi||uid()),title:item.title?.[0]||item['container-title']?.[0]||'Başlıksız kayıt',authors:(item.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' ')),year:date[0]||'',venue:item['container-title']?.[0]||item.publisher||'',doi,issn:item.ISSN?.[0]||'',isbn:item.ISBN?.[0]||'',type:item.type||'',abstract:item.abstract?String(item.abstract).replace(/<[^>]+>/g,' '):'',url:item.URL||doi&&`https://doi.org/${doi}`,source:'Crossref',openAccess:null,citedBy:item['is-referenced-by-count']||0,verified:null,raw:item};
+  }
+
+  function openAlexRecord(item){
+    const doi=String(item.doi||'').replace(/^https?:\/\/(dx\.)?doi\.org\//i,'');
+    return {id:'openalex:'+item.id,title:item.display_name||item.title||'Başlıksız kayıt',authors:(item.authorships||[]).map(a=>a.author?.display_name).filter(Boolean),year:item.publication_year||'',venue:item.primary_location?.source?.display_name||'',doi,type:item.type||'',abstract:rebuildAbstract(item.abstract_inverted_index),url:item.primary_location?.landing_page_url||item.id,source:'OpenAlex',openAccess:item.open_access?.is_oa??null,citedBy:item.cited_by_count||0,verified:null,retracted:item.is_retracted||false,raw:item};
+  }
+
+  function europePMCRecord(item){
+    const doi=item.doi||'';const authors=item.authorList?.author?.map(a=>a.fullName).filter(Boolean)||String(item.authorString||'').split(',').map(x=>x.trim()).filter(Boolean);
+    return {id:'epmc:'+(item.id||item.extId||uid()),title:item.title||'Başlıksız kayıt',authors,year:item.pubYear||'',venue:item.journalTitle||'',doi,pmid:item.pmid||'',type:item.pubType||'journal article',abstract:item.abstractText||'',url:doi?`https://doi.org/${doi}`:(item.pmid?`https://europepmc.org/article/MED/${item.pmid}`:''),source:'Europe PMC',openAccess:item.isOpenAccess==='Y',citedBy:Number(item.citedByCount||0),verified:null,raw:item};
+  }
+
+  function openLibraryRecord(item){
+    const isbn=item.isbn?.[0]||'';return {id:'ol:'+item.key,title:item.title||'Başlıksız kitap',authors:item.author_name||[],year:item.first_publish_year||'',venue:item.publisher?.[0]||'',doi:'',isbn,type:'book',abstract:'',url:item.key?`https://openlibrary.org${item.key}`:'',source:'Open Library',openAccess:null,citedBy:0,verified:null,raw:item};
+  }
+
+  function getQueryTerms(query){
+    const stop=new Set('ve veya ile için bir bu şu o da de ki mi mı mu mü the and or of in on for to a an is are as by from about üzerine hakkında'.split(' '));
+    return [...new Set(normalizeText(query).split(' ').filter(x=>x.length>2&&!stop.has(x)))];
+  }
+
+  function expandTerms(query,maxTerms=14,includeEnglish=true){
+    const normalized=normalizeText(query);let groups=[];
+    Object.entries(synonymMap).forEach(([key,terms])=>{if(normalized.includes(normalizeText(key)))groups.push(terms.filter(t=>includeEnglish||!/\b[a-z]{2,}\b/i.test(t)))});
+    if(!groups.length){
+      const terms=getQueryTerms(query).slice(0,5);groups=terms.map(t=>[t]);
+    }
+    const flat=[...new Set(groups.flat())].slice(0,maxTerms);
+    return {groups:groups.map(g=>[...new Set(g)]),flat};
+  }
+
+  function buildBoolean(groups,strategy='balanced'){
+    if(!groups?.length)return '';
+    const quote=t=>/\s/.test(t)?`"${t}"`:t;
+    const selected=strategy==='narrow'?groups.slice(0,3).map(g=>g.slice(0,2)):strategy==='broad'?groups.map(g=>g.slice(0,6)):groups.slice(0,5).map(g=>g.slice(0,4));
+    return selected.map(g=>'('+g.map(quote).join(' OR ')+')').join(' AND ');
+  }
+
+  function similarity(a,b){
+    const A=new Set(normalizeText(a).split(' ').filter(Boolean)),B=new Set(normalizeText(b).split(' ').filter(Boolean));if(!A.size||!B.size)return 0;let common=0;A.forEach(x=>B.has(x)&&common++);return common/(A.size+B.size-common);
+  }
+
+  function formatAPA(r){
+    const authors=(r.authors||[]).slice(0,6).join(', ')||'Yazar bilinmiyor';return `${authors} (${r.year||'t.y.'}). ${r.title}. ${r.venue||''}${r.doi?`. https://doi.org/${r.doi}`:''}`.replace(/\s+/g,' ').trim();
+  }
+  function formatChicago(r){
+    const authors=(r.authors||[]).slice(0,6).join(', ')||'Yazar bilinmiyor';return `${authors}. “${r.title}.” ${r.venue||''} ${r.year||''}${r.doi?`. https://doi.org/${r.doi}`:''}.`.replace(/\s+/g,' ').trim();
+  }
+
+  const handlers = {
+    async 'reference-interview'(m,ctx){
+      const q=ctx.query;const questions=[];
+      if(!/tez|makale|proje|ders|rapor|sunum/i.test(q))questions.push('Bu çalışma tez, makale, proje, ders veya kişisel araştırma için mi?');
+      if(!/\b(19|20)\d{2}\b/.test(q))questions.push('Hangi tarih aralığı araştırma açısından anlamlı?');
+      if(!/türkiye|turkey|avrupa|europe|dünya|global|yerel/i.test(q))questions.push('Coğrafi kapsam nedir?');
+      questions.push('Hangi yayın türleri ve diller kabul edilebilir?','Beklenen çıktı: kaynak listesi, tarama stratejisi, kanıt tablosu veya rapor mu?');
+      ctx.interview={interpretedNeed:q,questions:questions.slice(0,Number(m.config.maxQuestions)||5),tone:m.config.tone};
+      return `${ctx.interview.questions.length} hedefli danışma sorusu hazırlandı.`;
+    },
+    async 'research-scope'(m,ctx){
+      ctx.scope={specialty:els.specialty.value,audience:els.audience.value,language:m.config.language||'Türkçe ve İngilizce',openAccessOnly:Boolean(m.config.openAccessOnly),startYear:Number(m.config.startYear)||2015,endYear:Number(m.config.endYear)||yearNow,output:'Araştırma ve karar desteği dosyası'};
+      return `${ctx.scope.specialty} için ${ctx.scope.startYear}–${ctx.scope.endYear} kapsamı oluşturuldu.`;
+    },
+    async 'keyword-expander'(m,ctx){ctx.terms=expandTerms(ctx.query,Number(m.config.maxTerms)||14,Boolean(m.config.includeEnglish));return `${ctx.terms.flat.length} terim ve ${ctx.terms.groups.length} kavram grubu üretildi.`},
+    async 'boolean-builder'(m,ctx){if(!ctx.terms)ctx.terms=expandTerms(ctx.query,14,true);ctx.booleanQuery=buildBoolean(ctx.terms.groups,m.config.strategy);return `Boolean sorgu oluşturuldu: ${ctx.booleanQuery.slice(0,120)}${ctx.booleanQuery.length>120?'…':''}`},
+    async 'crossref-search'(m,ctx){
+      if(state.executionMode==='training'){const rows=trainingRecords('Crossref',ctx.query,4);ctx.records.push(...rows);await sleep(320);return `${rows.length} etiketli Crossref biçimli eğitim kaydı üretildi.`;}
+      const limit=Math.min(50,Number(m.config.limit)||state.settings.resultLimit);const p=new URLSearchParams({'query.bibliographic':ctx.booleanQuery||ctx.query,rows:String(limit),select:'DOI,title,author,published,issued,container-title,publisher,type,URL,ISSN,ISBN,is-referenced-by-count,abstract'});if(state.settings.crossrefMail)p.set('mailto',state.settings.crossrefMail);
+      const data=await fetchJSON('https://api.crossref.org/works?'+p);const rows=(data.message?.items||[]).map(crossrefRecord);ctx.records.push(...rows);return `${rows.length} gerçek Crossref kaydı getirildi.`;
+    },
+    async 'openalex-search'(m,ctx){
+      if(state.executionMode==='training'){const rows=trainingRecords('OpenAlex',ctx.query,4);ctx.records.push(...rows);await sleep(340);return `${rows.length} etiketli OpenAlex biçimli eğitim kaydı üretildi.`;}
+      if(!state.settings.openAlexKey)throw new Error('OpenAlex API anahtarı eklenmedi. Ayarlar bölümünden ücretsiz anahtarı girin.');
+      const limit=Math.min(50,Number(m.config.limit)||state.settings.resultLimit);const p=new URLSearchParams({search:ctx.query,per_page:String(limit),api_key:state.settings.openAlexKey,select:'id,doi,title,display_name,publication_year,type,cited_by_count,is_retracted,authorships,primary_location,open_access,abstract_inverted_index'});
+      const data=await fetchJSON('https://api.openalex.org/works?'+p);const rows=(data.results||[]).map(openAlexRecord);ctx.records.push(...rows);return `${rows.length} gerçek OpenAlex kaydı getirildi.`;
+    },
+    async 'europepmc-search'(m,ctx){
+      if(state.executionMode==='training'){const rows=trainingRecords('Europe PMC',ctx.query,3);ctx.records.push(...rows);await sleep(300);return `${rows.length} etiketli Europe PMC biçimli eğitim kaydı üretildi.`;}
+      const limit=Math.min(50,Number(m.config.limit)||state.settings.resultLimit);const p=new URLSearchParams({query:ctx.booleanQuery||ctx.query,resultType:'core',format:'json',pageSize:String(limit),synonym:String(Boolean(m.config.synonym))});
+      const data=await fetchJSON('https://www.ebi.ac.uk/europepmc/webservices/rest/search?'+p);const rows=(data.resultList?.result||[]).map(europePMCRecord);ctx.records.push(...rows);return `${rows.length} gerçek Europe PMC kaydı getirildi.`;
+    },
+    async 'openlibrary-search'(m,ctx){
+      if(state.executionMode==='training'){const rows=trainingRecords('Open Library',ctx.query,3).map(r=>({...r,type:'book'}));ctx.records.push(...rows);await sleep(280);return `${rows.length} etiketli Open Library biçimli eğitim kaydı üretildi.`;}
+      const limit=Math.min(50,Number(m.config.limit)||state.settings.resultLimit);const p=new URLSearchParams({q:ctx.query,limit:String(limit),fields:'key,title,author_name,first_publish_year,publisher,isbn,subject'});const data=await fetchJSON('https://openlibrary.org/search.json?'+p);const rows=(data.docs||[]).map(openLibraryRecord);ctx.records.push(...rows);return `${rows.length} gerçek Open Library kitap kaydı getirildi.`;
+    },
+    async 'sru-catalog-search'(m,ctx){
+      if(state.executionMode==='training'){const rows=trainingRecords('SRU',ctx.query,3).map(r=>({...r,source:'SRU Eğitim Kataloğu',venue:'Eğitim Kataloğu'}));ctx.records.push(...rows);await sleep(260);return `${rows.length} etiketli SRU/XML katalog eğitim kaydı üretildi.`;}
+      if(!m.config.endpoint)throw new Error('SRU uç noktası tanımlanmamış. Modül ayarlarından katalog adresini ekleyin.');
+      const endpoint=m.config.endpoint;const separator=endpoint.includes('?')?'&':'?';const url=endpoint+separator+new URLSearchParams({version:'1.1',operation:'searchRetrieve',query:ctx.query,recordSchema:m.config.schema||'dc',maximumRecords:String(m.config.limit||10)});
+      const text=await fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text()});const xml=new DOMParser().parseFromString(text,'text/xml');const records=[...xml.querySelectorAll('record')].map((node,i)=>({id:'sru:'+i+':'+uid(),title:node.querySelector('title')?.textContent||node.querySelector('*|title')?.textContent||'Başlıksız katalog kaydı',authors:[...node.querySelectorAll('creator')].map(x=>x.textContent).filter(Boolean),year:node.querySelector('date')?.textContent||'',venue:'Kütüphane kataloğu',url:'',source:'SRU',verified:null,raw:null}));ctx.records.push(...records);return `${records.length} SRU katalog kaydı getirildi.`;
+    },
+    async 'deduplicate'(m,ctx){
+      const threshold=Number(m.config.titleThreshold)||.91;const out=[];for(const r of ctx.records){const match=out.find(x=>(r.doi&&x.doi&&normalizeText(r.doi)===normalizeText(x.doi))||(r.isbn&&x.isbn&&r.isbn===x.isbn)||similarity(r.title,x.title)>=threshold);if(match){match.sources=[...new Set([...(match.sources||[match.source]),r.source])];if(!match.abstract&&r.abstract)match.abstract=r.abstract;if(!match.doi&&r.doi)match.doi=r.doi;if((r.authors||[]).length>(match.authors||[]).length)match.authors=r.authors;}else out.push({...r})}const removed=ctx.records.length-out.length;ctx.records=out;return `${removed} yinelenen kayıt birleştirildi; ${out.length} tekil kayıt kaldı.`;
+    },
+    async 'doi-verifier'(m,ctx){
+      if(state.executionMode==='training'){
+        const list=ctx.records.slice(0,Number(m.config.maxRecords)||12);list.forEach((r,i)=>{r.verified=i%3===0?false:i%3===1?true:null;r.verificationNote='Eğitim simülasyonu: gerçek DOI sorgusu yapılmadı; doğrulama karar ağacı canlandırıldı.'});await sleep(360);return `${list.length} eğitim kaydında DOI doğrulama karar ağacı canlandırıldı; gerçek doğrulama yapılmadı.`;
+      }
+      const list=ctx.records.filter(r=>r.doi).slice(0,Number(m.config.maxRecords)||12);let ok=0,bad=0;
+      for(const r of list){try{const data=await fetchJSON('https://api.crossref.org/works/'+encodeURIComponent(r.doi),10000);const item=data.message;const title=item.title?.[0]||'';const titleMatch=similarity(title,r.title)>.55;r.verified=titleMatch;r.verificationNote=titleMatch?'DOI ve başlık Crossref kaydıyla eşleşiyor.':'DOI bulundu ancak başlık metadata eşleşmesi zayıf.';titleMatch?ok++:bad++;}catch(e){r.verified=false;r.verificationNote='DOI Crossref üzerinden doğrulanamadı.';bad++;}await sleep(80)}
+      return `${ok} DOI doğrulandı; ${bad} kayıt çelişkili veya doğrulanamadı.`;
+    },
+    async 'relevance-ranker'(m,ctx){
+      const terms=getQueryTerms(ctx.query);ctx.records.forEach(r=>{const title=normalizeText(r.title),abs=normalizeText(r.abstract);let score=0;terms.forEach(t=>{if(title.includes(t))score+=Number(m.config.titleWeight)||4;if(abs.includes(t))score+=Number(m.config.abstractWeight)||2});score+=(Math.log10((r.citedBy||0)+1)*(Number(m.config.citationWeight)||1));if(r.year&&Number(r.year)>=yearNow-5)score+=1;r.relevance=Math.min(100,Math.round(score/(Math.max(1,terms.length)*4)*100))});ctx.records.sort((a,b)=>(b.relevance||0)-(a.relevance||0));return `${ctx.records.length} kayıt açıklanabilir uygunluk puanıyla sıralandı.`;
+    },
+    async 'metadata-mapper'(m,ctx){
+      ctx.metadata=ctx.records.slice(0,20).map(r=>({source:r.source,target:m.config.target,dublinCore:{'dc.title':r.title,'dc.creator':r.authors,'dc.date':r.year,'dc.identifier':r.doi||r.isbn||r.url,'dc.type':r.type,'dc.source':r.venue,'dc.description':r.abstract||''},marc21:{'245$a':r.title,'100/700$a':r.authors,'264$c':r.year,'024$a':r.doi,'020$a':r.isbn,'773$t':r.venue}}));return `${ctx.metadata.length} kayıt ${m.config.target} ve temel MARC 21 alanlarına eşlendi.`;
+    },
+    async 'catalog-quality'(m,ctx){
+      const rows=(ctx.metadata||ctx.records).slice(0,20);ctx.catalogAudit=rows.map((x,i)=>{const r=x.dublinCore?ctx.records[i]:x;const missing=[];if(!r?.title)missing.push('başlık');if(!(r?.authors||[]).length)missing.push('sorumluluk');if(!r?.year)missing.push('tarih');if(!r?.doi&&!r?.isbn&&!r?.url)missing.push('tanımlayıcı');return {title:r?.title||'Başlıksız',missing,status:missing.length?'Eksik alan':'Temel alanlar mevcut'}});return `${ctx.catalogAudit.filter(x=>x.missing.length).length} kayıtta eksik temel alan saptandı.`;
+    },
+    async 'collection-evaluator'(m,ctx){
+      ctx.collection=ctx.records.map(r=>{let score=0,reasons=[];if(r.year&&Number(r.year)>=yearNow-5){score+=30;reasons.push('güncel')}if(r.openAccess===true){score+=20;reasons.push('açık erişim')}if((r.relevance||0)>50){score+=30;reasons.push('yüksek konu uyumu')}if(r.verified===true){score+=20;reasons.push('metadata doğrulandı')}return {title:r.title,score,reasons,recommendation:score>=65?'Öncelikli inceleme':score>=35?'İkincil inceleme':'Düşük öncelik'}});return `${ctx.collection.length} kayıt koleksiyon ölçütleriyle değerlendirildi; karar kullanıcıya bırakıldı.`;
+    },
+    async 'eresource-check'(m,ctx){ctx.eresource={framework:m.config.framework,questions:['Yetkili kullanıcı tanımı nedir?','Uzaktan erişim ve kimlik doğrulama yöntemi nedir?','Eşzamanlı kullanıcı sınırı var mı?','ILL ve ders paketi kullanımına izin veriliyor mu?','Kalıcı erişim ve arşiv hakkı nasıl düzenlenmiş?','COUNTER uyumlu kullanım istatistiği sunuluyor mu?','Metin ve veri madenciliği hakkı var mı?','Fesih sonrası erişim koşulu nedir?']};return `${ctx.eresource.questions.length} lisans değerlendirme sorusu oluşturuldu.`},
+    async 'open-science-check'(m,ctx){ctx.openScience=ctx.records.map(r=>({title:r.title,doi:Boolean(r.doi),openAccess:r.openAccess,license:r.raw?.license||r.raw?.best_oa_location?.license||null,dataStatement:null,note:r.openAccess===null?'Açık erişim bilgisi kayıtta yok; varsayım yapılmadı.':''}));return `${ctx.openScience.length} kayıt açık bilim göstergeleri açısından incelendi.`},
+    async 'privacy-ethics-check'(m,ctx){ctx.ethics={jurisdiction:m.config.jurisdiction,risks:['Araştırma sorgusu kişisel veya hassas veri içeriyor mu?','Üçüncü taraf servislere hangi veri gönderiliyor?','Telifli tam metin izinsiz işleniyor mu?','Ajan çıktıları insan doğrulamasından geçiyor mu?','Otomatik sıralama yanlılık üretebilir mi?'],controls:['Veri minimizasyonu','Açık kullanıcı bildirimi','Kaynak ve provenans gösterimi','İnsan onayı','Yerel kayıtları silme olanağı']};return `${ctx.ethics.risks.length} risk ve ${ctx.ethics.controls.length} kontrol tanımlandı.`},
+    async 'preservation-plan'(m,ctx){ctx.preservation={principle:'3-2-1',copies:Number(m.config.copies)||3,checksum:m.config.checksum||'SHA-256',steps:['Dosya envanteri ve benzersiz tanımlayıcı oluştur','Ana dosya ile erişim kopyasını ayır','En az iki farklı ortamda üç kopya tut','Kopyalardan birini farklı fiziksel veya bulut konumunda sakla',`${m.config.checksum||'SHA-256'} kontrol toplamı üret ve periyodik doğrula`,'PREMIS olay metadata’sı ve teknik metadata kaydet','Biçim eskimesi ile bozulma riskini yıllık değerlendir']};return `${ctx.preservation.principle} yaklaşımıyla ${ctx.preservation.steps.length} adımlı koruma planı oluşturuldu.`},
+    async 'archive-arrangement'(m,ctx){ctx.archivePlan={standard:m.config.standard,principles:['Provenans','Özgün düzen','Hiyerarşik tanımlama'],levels:['Fon','Alt fon','Seri','Alt seri','Dosya','Belge'],actions:['Üretici kurum/kişiyi tanımla','Kapsam ve içerik notu oluştur','Erişim ve kullanım koşullarını kaydet','Ayıklama ve saklama kararını belgele','Dijital nesnelerde teknik ve koruma metadata’sı ekle']};return `${ctx.archivePlan.levels.length} düzeyli arşiv düzenleme planı oluşturuldu.`},
+    async 'information-literacy-plan'(m,ctx){ctx.lesson={audience:m.config.audience||els.audience.value,duration:Number(m.config.durationMinutes)||50,objectives:['Öğrenci araştırma sorusundan ana kavramları çıkarır.','Boolean operatörleriyle yeniden kullanılabilir sorgu kurar.','DOI ve bibliyografik metadata’yı en az iki noktadan doğrular.','Yapay Zekâ çıktısındaki hayalet kaynağı gerekçesiyle ayırt eder.'],flow:['5 dk: Ön bilgi ve sorun örneği','10 dk: Canlı sorgu kurma','15 dk: Grup DOI doğrulama görevi','10 dk: Kaynak karşılaştırma','10 dk: Çıkış bileti ve öz değerlendirme'],assessment:'Üç kayıtlık doğrulama formunda en az %80 doğruluk.'};return `${ctx.lesson.duration} dakikalık, ölçülebilir hedefli ders planı oluşturuldu.`},
+    async 'service-blueprint'(m,ctx){ctx.service={service:m.config.service,stages:['Fark etme','Erişim','İlk temas','Hizmet kullanımı','Takip'],frontstage:['Web duyurusu','Kayıt/başvuru','Kütüphaneci görüşmesi','Atölye/araç kullanımı','Geri bildirim'],backstage:['İhtiyaç analizi','İçerik hazırlığı','Personel ve mekân planı','Teknik destek','Etki analizi'],metrics:['Katılım','Tamamlama','Görev başarısı','Memnuniyet','Tekrar kullanım','Erişilebilirlik engelleri']};return `${ctx.service.stages.length} aşamalı hizmet taslağı ve ${ctx.service.metrics.length} başarı ölçütü oluşturuldu.`},
+    async 'citation-builder'(m,ctx){ctx.citations=ctx.records.slice(0,30).map(r=>({title:r.title,apa:formatAPA(r),chicago:formatChicago(r)}));return `${ctx.citations.length} kayıt için APA ve Chicago dizgileri üretildi; eksik alanlar tamamlanmadı.`},
+    async 'evidence-table'(m,ctx){ctx.evidence=ctx.records.slice(0,Number(m.config.maxRows)||20).map(r=>({source:r.title,year:r.year,method:'Özet/tam metin analizi yapılmadı',finding:'Bibliyografik kayıttan bulgu çıkarılmadı',limitation:r.abstract?'Yalnızca metadata ve özet düzeyi':'Özet veya tam metin yok',relevance:r.relevance??'Hesaplanmadı',verification:r.verified===true?'Doğrulandı':r.verified===false?'Doğrulanamadı':'Kontrol edilmedi',doi:r.doi||''}));return `${ctx.evidence.length} satırlı kanıt tablosu oluşturuldu; bulgu uydurulmadı.`},
+    async 'subject-specialist'(m,ctx){
+      const spec=els.specialty.value||m.config.specialty;ctx.specialist={specialty:spec,assessment:`${spec} bakış açısından araştırma sorusu; kullanıcı ihtiyacı, kaynak kapsamı, metadata kalitesi ve etik sınırlar birlikte ele alınmalıdır.`,recommendations:['Araştırma sorusunu tek bir karar veya ölçülebilir çıktı etrafında daralt.','Türkçe ve İngilizce terimleri ayrı kavram gruplarında sakla.','Tek bir veri tabanına bağlı kalma; sonuçların provenansını koru.','Özet verisinden tam metin bulgusu üretme.','Doğrulanamayan kaydı otomatik olarak sahte sayma; belirsizliği görünür kıl.']};return `${spec} için konu uzmanı değerlendirmesi üretildi.`;
+    },
+    async 'report-generator'(m,ctx){ctx.report=buildReport(ctx);return `Araştırma raporu oluşturuldu (${ctx.report.split('\n').length} satır).`}
+  };
+
+  function buildReport(ctx){
+    const lines=[`# ${els.agentName.value||'BBY Araştırma Ajanı'} — Çalışma Raporu`,``,`**Uzmanlık:** ${els.specialty.value}` ,`**Hedef kullanıcı:** ${els.audience.value}`,`**Oluşturulma:** ${new Date().toLocaleString('tr-TR')}`,`**Çalışma modu:** ${state.executionMode==='training'?'Eğitim koşusu — kayıtlar gerçek yayın değildir':'Canlı kaynaklar'}`,``,`## 1. Görev`,``,ctx.query||'Görev girilmedi.'];
+    if(ctx.interview){lines.push('','## 2. Danışma Görüşmesi','',...ctx.interview.questions.map((q,i)=>`${i+1}. ${q}`))}
+    if(ctx.scope){lines.push('','## 3. Araştırma Kapsamı','',`- Disiplin/uzmanlık: ${ctx.scope.specialty}`,`- Hedef kullanıcı: ${ctx.scope.audience}`,`- Dil: ${ctx.scope.language}`,`- Tarih: ${ctx.scope.startYear}–${ctx.scope.endYear}`,`- Yalnız açık erişim: ${ctx.scope.openAccessOnly?'Evet':'Hayır'}`)}
+    if(ctx.terms){lines.push('','## 4. Kavram ve Terimler','',...ctx.terms.groups.map((g,i)=>`- Kavram ${i+1}: ${g.join(' · ')}`))}
+    if(ctx.booleanQuery)lines.push('','## 5. Arama Stratejisi','', '```',ctx.booleanQuery,'```');
+    lines.push('','## 6. Kaynak Özeti','',`- Toplam tekil kayıt: ${ctx.records.length}`,`- DOI içeren kayıt: ${ctx.records.filter(r=>r.doi).length}`,`- Doğrulanan DOI: ${ctx.records.filter(r=>r.verified===true).length}`,`- Açık erişim olduğu bildirilen kayıt: ${ctx.records.filter(r=>r.openAccess===true).length}`);
+    if(ctx.records.length){lines.push('','### Seçili kayıtlar','',...ctx.records.slice(0,15).map((r,i)=>`${i+1}. ${formatChicago(r)} [Kaynak: ${r.source}; doğrulama: ${r.verified===true?'doğrulandı':r.verified===false?'doğrulanamadı':'kontrol edilmedi'}]`))}
+    if(ctx.specialist){lines.push('','## 7. Konu Uzmanı Yorumu','',ctx.specialist.assessment,'',...ctx.specialist.recommendations.map(x=>'- '+x))}
+    if(ctx.collection){lines.push('','## 8. Koleksiyon Karar Desteği','',...ctx.collection.slice(0,10).map(x=>`- **${x.title}** — ${x.score}/100 — ${x.recommendation}; gerekçe: ${x.reasons.join(', ')||'yeterli gösterge yok'}`))}
+    if(ctx.ethics){lines.push('','## 9. Etik ve Mahremiyet','',...ctx.ethics.risks.map(x=>'- Risk sorusu: '+x),'',...ctx.ethics.controls.map(x=>'- Kontrol: '+x))}
+    if(ctx.preservation){lines.push('','## 10. Dijital Koruma Planı','',...ctx.preservation.steps.map((x,i)=>`${i+1}. ${x}`))}
+    if(ctx.archivePlan){lines.push('','## 11. Arşiv Düzenleme','',`Standart: ${ctx.archivePlan.standard}`,`Düzeyler: ${ctx.archivePlan.levels.join(' → ')}`,'',...ctx.archivePlan.actions.map(x=>'- '+x))}
+    if(ctx.lesson){lines.push('','## 12. Bilgi Okuryazarlığı Dersi','',`Hedef kitle: ${ctx.lesson.audience}`,`Süre: ${ctx.lesson.duration} dakika`,'','### Öğrenme hedefleri',...ctx.lesson.objectives.map(x=>'- '+x),'','### Ders akışı',...ctx.lesson.flow.map(x=>'- '+x),'',`**Değerlendirme:** ${ctx.lesson.assessment}`)}
+    if(ctx.service){lines.push('','## 13. Hizmet Tasarımı','',`Hizmet: ${ctx.service.service}`,`Aşamalar: ${ctx.service.stages.join(' → ')}`,'',`Ölçütler: ${ctx.service.metrics.join(', ')}`)}
+    if(ctx.metadata){lines.push('','## 14. Metadata Notu','',`${ctx.metadata.length} kayıt Dublin Core ve temel MARC 21 alanlarına eşlenmiştir. Eksik alanlar uydurulmamıştır.`)}
+    if(ctx.evidence){lines.push('','## 15. Kanıt Tablosu Sınırlılığı','',`Kanıt tablosu ${ctx.evidence.length} bibliyografik kayıt içerir. Tam metin incelenmediği için yöntem ve bulgu alanlarında çıkarım yapılmamıştır.`)}
+    lines.push('','## 16. Sınırlılıklar','', '- API kayıtları eksik veya çelişkili metadata içerebilir.','- Açık erişim bilgisi bulunmaması yayının kapalı erişim olduğu anlamına gelmez.','- DOI doğrulanamaması kaydın mutlaka sahte olduğu anlamına gelmez.','- Ajan çıktıları uzman ve kullanıcı değerlendirmesinin yerine geçmez.',state.executionMode==='training'?'- Eğitim koşusundaki bibliyografik kayıtlar yalnızca iş akışını öğretir; gerçek yayın, DOI veya kanıt değildir.':'- Canlı API sonuçları ayrıca kullanıcı tarafından gözden geçirilmelidir.','','---',"Ayhan Bozkurt · AI'Han Academy · https://ayhanbzkrt.github.io/benaihan/");
+    return lines.join('\n');
+  }
+
+  async function executeRunStep(){
+    const run=state.activeRun;if(!run||run.index>=run.modules.length)return finishRun();
+    const m=run.modules[run.index];const before=contextSummary(state.context);const trace={instanceId:m.id,type:m.type,title:m.title,category:m.category,status:'running',message:'Modül çalıştırılıyor…',startedAt:new Date().toISOString(),startedAtLabel:new Date().toLocaleTimeString('tr-TR'),inputSummary:safeClone(before),outputData:null,afterSummary:null,durationMs:null};
+    state.trace.push(trace);state.selectedTrace=state.trace.length-1;renderTrace();els.runStatus.textContent=`${run.index+1}/${run.modules.length} · ${m.title} çalışıyor…`;addLog(m.title,'Modül çalıştırılıyor…','running');
+    const started=performance.now();
+    try{
+      const handler=handlers[m.type];if(!handler)throw new Error('Bu modül için yürütme işlevi bulunamadı.');const message=await handler(m,state.context);
+      trace.status='success';trace.message=message;state.logs.pop();addLog(m.title,message,'success');
+    }catch(error){trace.status='error';trace.message=error?.message||String(error);state.logs.pop();addLog(m.title,trace.message,'error')}
+    trace.durationMs=Math.max(1,Math.round(performance.now()-started));trace.outputData=moduleOutputData(m.type,state.context);trace.afterSummary=contextSummary(state.context);
+    state.records=state.context.records||[];renderRecords();renderReport();run.index++;state.selectedTrace=state.trace.length-1;renderTrace();
+    if(run.index>=run.modules.length)return finishRun();
+    if(state.runBehavior==='step'){
+      state.running=false;els.runAgentBtn.disabled=false;els.runAgentBtn.textContent='→ Sonraki modülü çalıştır';els.runPulse.classList.remove('running');els.runStatus.textContent=`Adım ${run.index}/${run.modules.length} tamamlandı. Sonraki modül hazır.`;return;
+    }
+    await sleep(160);return executeRunStep();
+  }
+  function finishRun(){
+    if(!state.activeRun)return;
+    if(!state.context.report)state.context.report=buildReport(state.context);renderReport();state.running=false;els.runAgentBtn.disabled=false;els.runPulse.classList.remove('running');els.runAgentBtn.textContent='↻ Yeniden çalıştır';els.runStatus.textContent=`Tamamlandı · ${state.records.length} kayıt · ${state.trace.filter(x=>x.status==='error').length} hata/uyarı`;renderTrace();toast('Ajan akışı tamamlandı.');
+  }
+  async function runAgent(){
+    if(state.running)return;const query=els.researchQuery.value.trim();if(!query)return toast('Önce bir araştırma görevi yazın.','error');
+    state.executionMode=els.executionMode.value;state.runBehavior=els.runBehavior.value;
+    const active=state.workflow.filter(m=>m.enabled);if(!active.length)return toast('Akışta etkin modül yok.','error');
+    const continuation=state.activeRun&&state.activeRun.index<state.activeRun.modules.length&&state.activeRun.query===query;
+    if(!continuation){
+      state.logs=[];state.records=[];state.trace=[];state.selectedTrace=-1;state.context={query,records:[],startedAt:new Date().toISOString(),executionMode:state.executionMode};state.activeRun={modules:active,index:0,query};renderLogs();renderRecords();renderReport();renderTrace();
+    }
+    state.running=true;els.runAgentBtn.disabled=true;els.runPulse.classList.add('running');els.runStatus.textContent=state.runBehavior==='step'?'Bir modül çalıştırılıyor…':'Ajan akışı başlatılıyor…';switchTab('experiment');
+    await executeRunStep();
+  }
+
+  function download(filename,text,type='text/plain;charset=utf-8'){
+    const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function slug(s){return normalizeText(s).replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,50)||'ajan'}
+  function workflowPayload(){return {version:1,app:'AIHan BBY Ajan Laboratuvarı',exportedAt:new Date().toISOString(),agent:{name:els.agentName.value,specialty:els.specialty.value,audience:els.audience.value,query:els.researchQuery.value,workflow:state.workflow.map(({id,...m})=>m)}}}
+  function exportAgent(){download(slug(els.agentName.value)+'.json',JSON.stringify(workflowPayload(),null,2),'application/json')}
+  function importAgentFile(file){
+    const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);const a=data.agent||data;if(!Array.isArray(a.workflow))throw new Error('Geçerli bir ajan iş akışı bulunamadı.');els.agentName.value=a.name||'İçe aktarılan ajan';els.agentHeading.textContent=els.agentName.value;els.specialty.value=a.specialty||specialties[0];els.audience.value=a.audience||audiences[0];els.researchQuery.value=a.query||'';state.workflow=a.workflow.map(m=>({...m,id:uid(),enabled:m.enabled!==false,config:m.config||{}}));renderPipeline();toast('Ajan içe aktarıldı.');}catch(e){toast(e.message,'error')}};reader.readAsText(file);
+  }
+  function saveCurrentAgent(){
+    const list=JSON.parse(localStorage.getItem('aihan-bby-agents')||'[]');const payload=workflowPayload().agent;payload.id=uid();payload.savedAt=new Date().toISOString();list.unshift(payload);localStorage.setItem('aihan-bby-agents',JSON.stringify(list.slice(0,30)));toast('Ajan tarayıcıya kaydedildi.');
+  }
+  function renderSavedAgents(){
+    const list=JSON.parse(localStorage.getItem('aihan-bby-agents')||'[]');els.savedAgentsList.innerHTML=list.length?list.map(a=>`<div class="saved-item"><div><strong>${escapeHTML(a.name)}</strong><small>${escapeHTML(a.specialty)} · ${a.workflow?.length||0} modül · ${new Date(a.savedAt).toLocaleString('tr-TR')}</small></div><div style="display:flex;gap:6px"><button class="btn small primary" data-load-saved="${a.id}">Yükle</button><button class="btn small danger" data-delete-saved="${a.id}">Sil</button></div></div>`).join(''):'<div class="empty-state"><div><span class="big">▣</span><strong>Kayıtlı ajan yok</strong><span>Kuracağınız ajanı “Ajanı kaydet” düğmesiyle burada saklayabilirsiniz.</span></div></div>';
+  }
+  function loadSaved(id){const list=JSON.parse(localStorage.getItem('aihan-bby-agents')||'[]');const a=list.find(x=>x.id===id);if(!a)return;els.agentName.value=a.name;els.agentHeading.textContent=a.name;els.specialty.value=a.specialty;els.audience.value=a.audience;els.researchQuery.value=a.query||'';state.workflow=a.workflow.map(m=>({...m,id:uid()}));renderPipeline();closeModal('savedModal');toast('Kayıtlı ajan yüklendi.')}
+  function deleteSaved(id){let list=JSON.parse(localStorage.getItem('aihan-bby-agents')||'[]');list=list.filter(x=>x.id!==id);localStorage.setItem('aihan-bby-agents',JSON.stringify(list));renderSavedAgents();toast('Kayıt silindi.')}
+
+  function exportRIS(){
+    const text=state.records.map(r=>['TY  - '+(r.type==='book'?'BOOK':'JOUR'),'TI  - '+(r.title||''),...(r.authors||[]).map(a=>'AU  - '+a),'PY  - '+(r.year||''),'JO  - '+(r.venue||''),r.doi?'DO  - '+r.doi:'',r.isbn?'SN  - '+r.isbn:'',r.url?'UR  - '+r.url:'','ER  - '].filter(Boolean).join('\n')).join('\n\n');download('kaynaklar.ris',text)}
+  function exportBib(){
+    const text=state.records.map((r,i)=>`@${r.type==='book'?'book':'article'}{AIHAN${i+1},\n  title = {${String(r.title||'').replace(/[{}]/g,'')}},\n  author = {${(r.authors||[]).join(' and ').replace(/[{}]/g,'')}},\n  year = {${r.year||''}},\n  journal = {${String(r.venue||'').replace(/[{}]/g,'')}},\n  doi = {${r.doi||''}},\n  isbn = {${r.isbn||''}},\n  url = {${r.url||''}}\n}`).join('\n\n');download('kaynaklar.bib',text)}
+  function exportCSV(){
+    const cols=['title','authors','year','venue','doi','isbn','source','openAccess','verified','url'];const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[cols.join(','),...state.records.map(r=>cols.map(c=>quote(c==='authors'?(r.authors||[]).join('; '):r[c])).join(','))];download('kaynaklar.csv','\ufeff'+rows.join('\n'),'text/csv;charset=utf-8')}
+
+  function saveSettings(){
+    state.settings={openAlexKey:els.openAlexKey.value.trim(),resultLimit:Number(els.resultLimit.value)||10,crossrefMail:els.crossrefMail.value.trim(),interfaceDensity:els.interfaceDensity.value,safeMode:els.safeMode.value};localStorage.setItem('aihan-bby-settings',JSON.stringify(state.settings));closeModal('settingsModal');toast('Ayarlar kaydedildi.');
+  }
+  function loadSettings(){try{Object.assign(state.settings,JSON.parse(localStorage.getItem('aihan-bby-settings')||'{}'))}catch(e){}els.openAlexKey.value=state.settings.openAlexKey||'';els.resultLimit.value=state.settings.resultLimit||10;els.crossrefMail.value=state.settings.crossrefMail||'';els.interfaceDensity.value=state.settings.interfaceDensity||'comfortable';els.safeMode.value=state.settings.safeMode||'strict'}
+
+  function newAgent(){
+    if(state.workflow.length&&!confirm('Mevcut ajan akışı temizlensin mi?'))return;state.workflow=[];state.logs=[];state.records=[];state.context={};state.trace=[];state.activeRun=null;state.selectedTrace=-1;els.agentName.value='Yeni BBY Ajanı';els.agentHeading.textContent=els.agentName.value;els.researchQuery.value='';renderPipeline();renderLogs();renderRecords();renderReport();toast('Yeni çalışma masası açıldı.');
+  }
+  function clearOutput(){resetRun();els.runStatus.textContent='Çıktılar temizlendi; ajan akışı korunuyor.'}
+  function closeMobilePanes(){els.leftPane.classList.remove('mobile-open');els.rightPane.classList.remove('mobile-open')}
+
+  // Event bindings
+  els.moduleSearch.addEventListener('input',renderModules);
+  els.categoryStrip.addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;state.activeCategory=b.dataset.category;renderCategories();renderModules()});
+  els.moduleList.addEventListener('click',e=>{const c=e.target.closest('[data-module-type]');if(c)addModule(c.dataset.moduleType)});
+  els.moduleList.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-module-type]')){e.preventDefault();addModule(e.target.closest('[data-module-type]').dataset.moduleType)}});
+  els.moduleList.addEventListener('dragstart',e=>{const c=e.target.closest('[data-module-type]');if(c)e.dataTransfer.setData('application/x-module-type',c.dataset.moduleType)});
+  els.pipeline.addEventListener('dragover',e=>{e.preventDefault();els.pipeline.classList.add('drag-over')});
+  els.pipeline.addEventListener('dragleave',()=>els.pipeline.classList.remove('drag-over'));
+  els.pipeline.addEventListener('drop',e=>{
+    e.preventDefault();els.pipeline.classList.remove('drag-over');const type=e.dataTransfer.getData('application/x-module-type');const nodeId=e.dataTransfer.getData('application/x-node-id');
+    const target=e.target.closest('[data-node-id]');let index=target?state.workflow.findIndex(x=>x.id===target.dataset.nodeId):state.workflow.length;
+    if(type)addModule(type,index);else if(nodeId){const old=state.workflow.findIndex(x=>x.id===nodeId);if(old<0)return;const [item]=state.workflow.splice(old,1);if(old<index)index--;state.workflow.splice(Math.max(0,index),0,item);renderPipeline()}
+  });
+  els.pipeline.addEventListener('dragstart',e=>{const n=e.target.closest('[data-node-id]');if(n){n.classList.add('dragging');e.dataTransfer.setData('application/x-node-id',n.dataset.nodeId)}});
+  els.pipeline.addEventListener('dragend',e=>e.target.closest('[data-node-id]')?.classList.remove('dragging'));
+  els.pipeline.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const m=state.workflow.find(x=>x.id===b.dataset.id);if(!m)return;if(b.dataset.action==='remove')state.workflow=state.workflow.filter(x=>x.id!==m.id);if(b.dataset.action==='toggle')m.enabled=!m.enabled;if(b.dataset.action==='config')return openConfig(m.id);renderPipeline()});
+  els.labList.addEventListener('click',e=>{const run=e.target.closest('[data-run-lab]'),load=e.target.closest('[data-load-lab]'),preview=e.target.closest('[data-preview-lab]');if(run)runLab(run.dataset.runLab);if(load)loadLab(load.dataset.loadLab);if(preview)previewLab(preview.dataset.previewLab)});
+  document.querySelector('.side-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)switchTab(b.dataset.tab)});els.traceList.addEventListener('click',e=>{const row=e.target.closest('[data-trace-index]');if(row){state.selectedTrace=Number(row.dataset.traceIndex);renderTrace()}});els.showContextBtn.addEventListener('click',()=>{const data=safeClone(state.context);els.stageView.innerHTML=`<div class="stage-title"><div><h3>Ajanın çalışma belleği</h3><p>Modüller arasında taşınan bütün yapılandırılmış veri</p></div><span class="stage-status">BELLEK</span></div><pre class="report" style="max-height:290px">${escapeHTML(JSON.stringify(data,null,2))}</pre>`});
+  document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)closeModal(c.dataset.close)});
+  document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+  els.agentName.addEventListener('input',()=>els.agentHeading.textContent=els.agentName.value||'İsimsiz Ajan');
+  els.runAgentBtn.addEventListener('click',runAgent);els.resetRunBtn.addEventListener('click',resetRun);els.downloadTraceBtn.addEventListener('click',downloadTrace);els.executionMode.addEventListener('change',()=>{state.executionMode=els.executionMode.value;resetRun()});els.runBehavior.addEventListener('change',()=>{state.runBehavior=els.runBehavior.value;resetRun()});
+  els.experienceAllBtn.addEventListener('click',()=>runLab('full-experience'));els.newAgentBtn.addEventListener('click',newAgent);els.saveAgentBtn.addEventListener('click',saveCurrentAgent);els.exportAgentBtn.addEventListener('click',exportAgent);els.importAgentBtn.addEventListener('click',()=>els.importFile.click());els.importFile.addEventListener('change',e=>{if(e.target.files[0])importAgentFile(e.target.files[0]);e.target.value=''})
+  els.savedAgentsBtn.addEventListener('click',()=>{renderSavedAgents();openModal('savedModal')});
+  els.savedAgentsList.addEventListener('click',e=>{const l=e.target.closest('[data-load-saved]'),d=e.target.closest('[data-delete-saved]');if(l)loadSaved(l.dataset.loadSaved);if(d&&confirm('Bu kayıt silinsin mi?'))deleteSaved(d.dataset.deleteSaved)});
+  els.settingsBtn.addEventListener('click',()=>{loadSettings();openModal('settingsModal')});els.saveSettingsBtn.addEventListener('click',saveSettings);
+  els.exportRISBtn.addEventListener('click',exportRIS);els.exportBibBtn.addEventListener('click',exportBib);els.exportCSVBtn.addEventListener('click',exportCSV);
+  els.copyReportBtn.addEventListener('click',async()=>{await navigator.clipboard.writeText(state.context.report||'');toast('Rapor panoya kopyalandı.')});els.downloadReportBtn.addEventListener('click',()=>download(slug(els.agentName.value)+'-rapor.md',state.context.report||''));
+  els.openModulesBtn.addEventListener('click',()=>{els.leftPane.classList.toggle('mobile-open');els.rightPane.classList.remove('mobile-open')});els.openLabsBtn.addEventListener('click',()=>{els.rightPane.classList.toggle('mobile-open');els.leftPane.classList.remove('mobile-open')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-backdrop.open').forEach(m=>closeModal(m.id));closeMobilePanes()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter')runAgent()});
+
+  // Initialize
+  renderSelects();renderCategories();renderModules();renderLabs();renderLogs();renderRecords();renderTrace();loadSettings();
+  state.executionMode='training';state.runBehavior='auto';els.executionMode.value='training';els.runBehavior.value='auto';loadLab('reference-desk');switchTab('experiment');
+})();
+</script>
+</body>
+</html>
